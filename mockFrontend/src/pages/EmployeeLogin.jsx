@@ -75,7 +75,7 @@ const EmployeeLogin = () => {
       </div>
       
       <p className="mt-8 text-slate-600 text-sm">
-        Sentinel-AI Protected Infrastructure
+        INDRA Protected Infrastructure
       </p>
     </div>
   );

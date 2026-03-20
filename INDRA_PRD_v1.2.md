@@ -1,5 +1,5 @@
-# SENTINEL-AI — Product Requirements Document
-**Security ENforcement and Threat Intelligence Network with Layered AI**
+# INDRA — Product Requirements Document
+**Intelligent Network Defense and Risk Analysis**
 
 Version: 1.2
 Status: Active Development
@@ -41,7 +41,7 @@ Primary Audience: Organizations of National Importance (ISRO, BARC, DRDO, Defenc
 
 ## 1. Product Overview
 
-SENTINEL-AI is an AI-driven insider threat detection system designed for organizations handling sensitive national data. It continuously monitors structured activity data — login records, system access patterns, communication metadata, physical access logs — and uses a layered machine learning pipeline to detect anomalous behavior, assign risk scores, and surface actionable alerts through a real-time interactive dashboard.
+INDRA is an AI-driven insider threat detection system designed for organizations handling sensitive national data. It continuously monitors structured activity data — login records, system access patterns, communication metadata, physical access logs — and uses a layered machine learning pipeline to detect anomalous behavior, assign risk scores, and surface actionable alerts through a real-time interactive dashboard.
 
 The system is built to be general-purpose and organization-agnostic, with configuration options that allow any organization — from a corporate enterprise to a national research lab — to onboard their data sources and define their own clearance tiers, risk thresholds, and response playbooks.
 
@@ -103,12 +103,12 @@ Detection signals: impossible travel (login from two geographically distant loca
 
 ## 5. System Architecture
 
-The system is organized into two separate deployable applications — the SENTINEL-AI platform and the Mock Organization Portal — connected via a WebSocket stream for real-time event delivery and HTTP for one-time operations.
+The system is organized into two separate deployable applications — the INDRA platform and the Mock Organization Portal — connected via a WebSocket stream for real-time event delivery and HTTP for one-time operations.
 
 ### 5.1 High-Level Deployment Architecture
 
 ```
-MOCK ORGANIZATION PORTAL          SENTINEL-AI PLATFORM
+MOCK ORGANIZATION PORTAL          INDRA PLATFORM
 (Simulates client organization)   (Your product)
 
   React Frontend (port 3001)        React Frontend (port 3000)
@@ -131,7 +131,7 @@ MOCK ORGANIZATION PORTAL          SENTINEL-AI PLATFORM
         |                           (alerts appear live)
 ```
 
-### 5.2 SENTINEL-AI Internal Layer Architecture
+### 5.2 INDRA Internal Layer Architecture
 
 ```
 Layer 1 — Organization Onboarding
@@ -566,7 +566,7 @@ For system administrators only (role-gated). Allows: setting risk thresholds per
 | Authentication | Firebase Auth | Role-based access (Admin / Analyst / Read-only) |
 | Model storage | joblib (.pkl files) | sklearn model and scaler persistence |
 | Synthetic data | Custom Python script | Demo data generation with planted anomalies |
-| flask-socketio | latest stable | WebSocket server on SENTINEL-AI Flask backend |
+| flask-socketio | latest stable | WebSocket server on INDRA Flask backend |
 | python-socketio | latest stable | WebSocket client on mock org Flask backend |
 | eventlet | latest stable | Async worker required by flask-socketio |
 
@@ -575,7 +575,7 @@ For system administrators only (role-gated). Allows: setting risk thresholds per
 ## 12b. Project Folder Structure
 
 ```
-sentinel-ai/
+INDRA/
 ├── backend/
 │   ├── app.py                   # Flask app entry point, route registration
 │   ├── config.py                # Loads .env, exports Firebase config and thresholds
@@ -668,7 +668,7 @@ mock-org-portal/
     │   ├── pages/
     │   │   ├── EmployeeLogin.jsx    # Public-facing fake internal portal login
     │   │   ├── OrgPortal.jsx        # Fake internal dashboard (canteen, leave, etc.)
-    │   │   └── AdminPanel.jsx       # Demo control room — hidden URL /sentinel-admin
+    │   │   └── AdminPanel.jsx       # Demo control room — hidden URL /indra-admin
     │   └── services/
     │       └── api.js               # Axios calls to mock org Flask backend (port 4000)
     ├── package.json
@@ -679,11 +679,11 @@ mock-org-portal/
 
 ## 13. Organization Onboarding Flow
 
-This section describes how a new client organization registers on SENTINEL-AI, generates credentials, and uploads their historical data before live monitoring begins. The entire flow is handled through the SENTINEL-AI React frontend and Flask backend without any manual setup required from the SENTINEL-AI team.
+This section describes how a new client organization registers on INDRA, generates credentials, and uploads their historical data before live monitoring begins. The entire flow is handled through the INDRA React frontend and Flask backend without any manual setup required from the INDRA team.
 
 ### 13.1 Landing Page
 
-The SENTINEL-AI landing page is a public-facing marketing page that explains the product's value proposition to potential client organizations. It describes the threat detection capabilities, the on-premises deployment model, and compliance with Indian security regulations. It contains a prominent call-to-action button that takes the visitor to the registration page. The landing page does not require authentication.
+The INDRA landing page is a public-facing marketing page that explains the product's value proposition to potential client organizations. It describes the threat detection capabilities, the on-premises deployment model, and compliance with Indian security regulations. It contains a prominent call-to-action button that takes the visitor to the registration page. The landing page does not require authentication.
 
 ### 13.2 Organization Registration
 
@@ -701,7 +701,7 @@ On submission, the Flask backend creates an organization record in Firestore, cr
 
 Immediately after registration, the setup wizard shows the generated API key exactly once. The interface clearly communicates that this key will not be shown again and must be saved immediately. A copy-to-clipboard button is provided. The key format follows the pattern `sk_live_` followed by 48 random hexadecimal characters.
 
-This API key serves as the authentication credential for all subsequent communication from the organization's systems (or the mock portal during the demo) to SENTINEL-AI's ingest endpoint. Every incoming WebSocket message and HTTP upload is validated against this key before processing.
+This API key serves as the authentication credential for all subsequent communication from the organization's systems (or the mock portal during the demo) to INDRA's ingest endpoint. Every incoming WebSocket message and HTTP upload is validated against this key before processing.
 
 ### 13.4 Historical Data Upload (CSV / JSON)
 
@@ -745,7 +745,7 @@ WebSocket also provides lower latency per event since there is no connection set
 
 One-time operations — registration, CSV upload, API key validation — remain as standard HTTP POST requests. WebSocket is only used for the continuous event stream. This is the correct division: persistent connection for streams, HTTP for discrete operations.
 
-### 14.2 WebSocket Server (SENTINEL-AI Flask Backend)
+### 14.2 WebSocket Server (INDRA Flask Backend)
 
 The Flask backend runs a WebSocket server using the `flask-socketio` library alongside the standard HTTP routes. The WebSocket server listens for incoming connections from authorized client organizations.
 
@@ -757,17 +757,17 @@ The server handles connection drops gracefully. If a client disconnects, the ser
 
 ### 14.3 WebSocket Client (Mock Org Flask Backend)
 
-The mock organization's Flask backend acts as a WebSocket client. When the administrator clicks "Start Streaming" in the control panel, the mock org backend establishes a WebSocket connection to SENTINEL-AI's Flask server using the `python-socketio` library.
+The mock organization's Flask backend acts as a WebSocket client. When the administrator clicks "Start Streaming" in the control panel, the mock org backend establishes a WebSocket connection to INDRA's Flask server using the `python-socketio` library.
 
-The client sends an authentication message with the API key immediately on connection. Once authenticated, it begins sending event messages at the configured interval (default 3 seconds). Each event is a JSON object matching SENTINEL-AI's expected event schema.
+The client sends an authentication message with the API key immediately on connection. Once authenticated, it begins sending event messages at the configured interval (default 3 seconds). Each event is a JSON object matching INDRA's expected event schema.
 
-The client implements automatic reconnection logic. If the connection drops for any reason — SENTINEL-AI server restart, network interruption — the client waits 3 seconds and attempts to reconnect. This ensures the demo is not broken by accidental restarts.
+The client implements automatic reconnection logic. If the connection drops for any reason — INDRA server restart, network interruption — the client waits 3 seconds and attempts to reconnect. This ensures the demo is not broken by accidental restarts.
 
 When a scenario is triggered from the control panel, the next scheduled event includes the scenario's event data instead of (or in addition to) the normal random event.
 
 ### 14.4 Event Schema Over WebSocket
 
-Every event sent from the mock org to SENTINEL-AI over WebSocket follows this schema:
+Every event sent from the mock org to INDRA over WebSocket follows this schema:
 
 | Field | Type | Description |
 |---|---|---|
@@ -793,13 +793,13 @@ Every event sent from the mock org to SENTINEL-AI over WebSocket follows this sc
 Mock Org starts streaming
       |
       v
-WebSocket connect to SENTINEL-AI:5000
+WebSocket connect to INDRA:5000
       |
       v
 Send auth message: { api_key: "sk_live_..." }
       |
       v
-SENTINEL-AI validates key against Firestore hash
+INDRA validates key against Firestore hash
       |
    Valid?
    |       |
@@ -812,7 +812,7 @@ Connection registered for org_id
 Mock Org sends event every 3 seconds
       |
       v
-SENTINEL-AI processes event through Tier 1 pipeline
+INDRA processes event through Tier 1 pipeline
       |
    Anomalous?
    |          |
@@ -832,19 +832,19 @@ Alert appears on dashboard (within 1-2 seconds of original event)
 
 | Library | Side | Purpose |
 |---|---|---|
-| flask-socketio | SENTINEL-AI backend | WebSocket server alongside Flask HTTP |
+| flask-socketio | INDRA backend | WebSocket server alongside Flask HTTP |
 | python-socketio | Mock org backend | WebSocket client with auto-reconnect |
-| eventlet | SENTINEL-AI backend | Async worker required by flask-socketio |
+| eventlet | INDRA backend | Async worker required by flask-socketio |
 
 ---
 
 ## 15. Mock Organization Portal
 
-The mock organization portal is a standalone application that simulates a real client organization's internal systems. It serves two purposes: it makes the demo visually convincing by showing a real-looking internal portal, and it gives the presenter precise control over what events are sent to SENTINEL-AI during the demonstration.
+The mock organization portal is a standalone application that simulates a real client organization's internal systems. It serves two purposes: it makes the demo visually convincing by showing a real-looking internal portal, and it gives the presenter precise control over what events are sent to INDRA during the demonstration.
 
 ### 15.1 Purpose and Scope
 
-The mock portal is not part of the SENTINEL-AI product. It is a demo tool only. In a real deployment, the client organization's actual internal systems (Active Directory, file servers, SIEM) would be connected via Filebeat agents or SIEM webhooks. The mock portal simulates this connection in a controlled way for the hackathon presentation.
+The mock portal is not part of the INDRA product. It is a demo tool only. In a real deployment, the client organization's actual internal systems (Active Directory, file servers, SIEM) would be connected via Filebeat agents or SIEM webhooks. The mock portal simulates this connection in a controlled way for the hackathon presentation.
 
 ### 15.2 Employee Roster
 
@@ -854,17 +854,17 @@ Employees span the following departments: Research (clearance 3), IT (clearance 
 
 ### 15.3 Public-Facing Portal (Employee Login Page)
 
-The public face of the mock portal is designed to look like a real internal government organization system. It uses the visual language of official internal portals — dark navy background, organization logo placeholder, employee ID field instead of username, restricted access disclaimer, and a footer crediting SENTINEL-AI as the security layer. Any judge who sees this screen will immediately understand it represents a client organization's existing infrastructure.
+The public face of the mock portal is designed to look like a real internal government organization system. It uses the visual language of official internal portals — dark navy background, organization logo placeholder, employee ID field instead of username, restricted access disclaimer, and a footer crediting INDRA as the security layer. Any judge who sees this screen will immediately understand it represents a client organization's existing infrastructure.
 
 Clicking login navigates to a generic internal dashboard page with a few fake widgets showing canteen menu, leave balance, and announcements. This page exists purely for visual credibility and does not connect to any real functionality.
 
 ### 15.4 Admin Control Panel
 
-The admin control panel is accessible at a separate URL (`/sentinel-admin`) that is not linked from the public portal. This is the presenter's control room during the demo. It contains the following controls:
+The admin control panel is accessible at a separate URL (`/indra-admin`) that is not linked from the public portal. This is the presenter's control room during the demo. It contains the following controls:
 
-**Connection configuration** — a text field to paste the API key obtained from SENTINEL-AI during registration, and a connect button that sends the key to the mock org backend and establishes the WebSocket connection to SENTINEL-AI.
+**Connection configuration** — a text field to paste the API key obtained from INDRA during registration, and a connect button that sends the key to the mock org backend and establishes the WebSocket connection to INDRA.
 
-**Connection status indicator** — shows whether the WebSocket connection to SENTINEL-AI is currently active, with a green connected / red disconnected badge that updates in real time.
+**Connection status indicator** — shows whether the WebSocket connection to INDRA is currently active, with a green connected / red disconnected badge that updates in real time.
 
 **Auto-stream toggle** — a start/stop button that begins or halts the automatic background event generation. When active, the mock org backend sends one realistic normal employee event every 3 seconds through the WebSocket connection. A pulsing indicator shows that streaming is live.
 
@@ -878,13 +878,13 @@ The admin control panel is accessible at a separate URL (`/sentinel-admin`) that
 Simulates Dr. Rajesh Kumar (Research, clearance 3) who has submitted a resignation notice and is downloading large volumes of classified research files at 2am. Each fired event carries a high data volume, a 2am timestamp, the classified_research resource, and the resignation_notice flag set to true. This scenario maps to MITRE ATT&CK T1005 and should trigger a CRITICAL alert within two to three events.
 
 **Scenario 2 — Impossible Travel**
-Simulates Vikram Singh (IT, clearance 2) whose account logs in from Moscow, Russia, immediately after a normal login from New Delhi. The event carries a foreign IP address, an unknown device ID, and a geolocation of Moscow. SENTINEL-AI's impossible travel detector computes the distance between the previous and current login locations and flags it as physically impossible. This scenario maps to MITRE ATT&CK T1078 and fires as a single event.
+Simulates Vikram Singh (IT, clearance 2) whose account logs in from Moscow, Russia, immediately after a normal login from New Delhi. The event carries a foreign IP address, an unknown device ID, and a geolocation of Moscow. INDRA's impossible travel detector computes the distance between the previous and current login locations and flags it as physically impossible. This scenario maps to MITRE ATT&CK T1078 and fires as a single event.
 
 **Scenario 3 — Clearance Violation**
 Simulates Priya Sharma (HR, clearance 1) repeatedly querying satellite_data, a resource that requires clearance level 3. Each event carries a resource_clearance value of 3 against the user's clearance_level of 1. The clearance mismatch flag fires immediately and escalates any alert to CRITICAL regardless of the overall risk score. This maps to MITRE ATT&CK T1078.002.
 
 **Scenario 4 — Slow Escalator**
-Simulates Suresh Nair (Admin, clearance 1) gradually accessing increasingly sensitive systems over multiple events — starting from normal admin systems and progressing toward classified research systems. Each successive event accesses a more sensitive resource. This scenario is designed to show that SENTINEL-AI catches gradual escalation that rule-based systems miss, because no single event is obviously anomalous. The Autoencoder and DBSCAN models are the primary detectors for this pattern.
+Simulates Suresh Nair (Admin, clearance 1) gradually accessing increasingly sensitive systems over multiple events — starting from normal admin systems and progressing toward classified research systems. Each successive event accesses a more sensitive resource. This scenario is designed to show that INDRA catches gradual escalation that rule-based systems miss, because no single event is obviously anomalous. The Autoencoder and DBSCAN models are the primary detectors for this pattern.
 
 ### 15.6 Mock Portal Tech Stack
 
@@ -935,32 +935,32 @@ Four processes run simultaneously on the presenter's laptop:
 
 | Process | Command | Port |
 |---|---|---|
-| SENTINEL-AI Flask backend | python app.py | 5000 |
-| SENTINEL-AI React frontend | npm run dev | 3000 |
+| INDRA Flask backend | python app.py | 5000 |
+| INDRA React frontend | npm run dev | 3000 |
 | Mock org Flask backend | python app.py | 4000 |
 | Mock org React frontend | npm run dev | 3001 |
 
-All four must be running before the presentation begins. The presenter opens two browser tabs: `localhost:3000` for the SENTINEL-AI dashboard (shown to judges) and `localhost:3001/sentinel-admin` for the control panel (kept on a second screen or phone).
+All four must be running before the presentation begins. The presenter opens two browser tabs: `localhost:3000` for the INDRA dashboard (shown to judges) and `localhost:3001/indra-admin` for the control panel (kept on a second screen or phone).
 
 ### 16.2 Pre-Demo Setup Steps
 
 Before judges arrive, the presenter completes the following steps:
 
-Register the mock organization on SENTINEL-AI using the registration form. Copy the generated API key. Paste the API key into the mock org admin panel and click Connect. Confirm the connection status shows green. Upload the pre-generated synthetic CSV file through the SENTINEL-AI setup wizard. Wait for the processing confirmation showing users profiled and models trained. Start the auto-stream from the admin panel. Confirm events are appearing in the event log. Verify the SENTINEL-AI dashboard shows incoming events without alerts (all normal traffic).
+Register the mock organization on INDRA using the registration form. Copy the generated API key. Paste the API key into the mock org admin panel and click Connect. Confirm the connection status shows green. Upload the pre-generated synthetic CSV file through the INDRA setup wizard. Wait for the processing confirmation showing users profiled and models trained. Start the auto-stream from the admin panel. Confirm events are appearing in the event log. Verify the INDRA dashboard shows incoming events without alerts (all normal traffic).
 
 ### 16.3 Presentation Narrative and Flow
 
 **Step 1 — Show the client organization (2 minutes)**
 Open `localhost:3001`. Show the DRDO internal portal login screen. Explain that this represents an organization's existing internal system — their employees log in here, access files, query databases. Show the admin panel briefly and explain it's how you simulate the live data feed.
 
-**Step 2 — Show SENTINEL-AI registration (2 minutes)**
+**Step 2 — Show INDRA registration (2 minutes)**
 Open `localhost:3000`. Walk through the registration form and setup wizard. Show the API key being generated. Explain the CSV upload and point out the user profiling summary. Explain that models have been trained on this organization's historical data.
 
 **Step 3 — Show normal operations (1 minute)**
-Return to the SENTINEL-AI dashboard. Show the overview screen with events flowing in and no alerts. Explain that the system is watching all activity and establishing what normal looks like for each employee.
+Return to the INDRA dashboard. Show the overview screen with events flowing in and no alerts. Explain that the system is watching all activity and establishing what normal looks like for each employee.
 
 **Step 4 — Trigger the first threat (2 minutes)**
-On the admin panel, fire the Clearance Violation scenario once. Switch immediately to the SENTINEL-AI dashboard. Within seconds, a CRITICAL alert appears. Click into the alert detail. Show the MITRE ATT&CK tag, the SHAP explanation listing which features caused the alert, and the user's baseline card showing their normal behavior.
+On the admin panel, fire the Clearance Violation scenario once. Switch immediately to the INDRA dashboard. Within seconds, a CRITICAL alert appears. Click into the alert detail. Show the MITRE ATT&CK tag, the SHAP explanation listing which features caused the alert, and the user's baseline card showing their normal behavior.
 
 **Step 5 — Escalate with bulk download (2 minutes)**
 Enable the Bulk Downloader scenario as continuous. Show additional alerts appearing with escalating risk scores. Show the user profile screen for Dr. Rajesh Kumar with his risk timeline spiking.
@@ -975,7 +975,7 @@ Total presentation time: approximately 11 minutes leaving time for questions.
 
 ### 16.4 Fallback Plan
 
-If the WebSocket connection fails during the demo, the mock org backend falls back to HTTP POST requests to the SENTINEL-AI `/api/ingest` endpoint. This fallback is configured in the dispatcher and activates automatically if the WebSocket connection cannot be established within 5 seconds. The demo proceeds identically — the only difference is slightly higher latency per event.
+If the WebSocket connection fails during the demo, the mock org backend falls back to HTTP POST requests to the INDRA `/api/ingest` endpoint. This fallback is configured in the dispatcher and activates automatically if the WebSocket connection cannot be established within 5 seconds. The demo proceeds identically — the only difference is slightly higher latency per event.
 
 ---
 
@@ -1035,7 +1035,7 @@ If the WebSocket connection fails during the demo, the mock org backend falls ba
 | Employee login page | Public-facing fake internal portal styled as DRDO/ISRO internal system | P0 |
 | Internal org dashboard | Generic fake internal page (canteen, leave, announcements) for visual credibility | P1 |
 | Admin control panel | Hidden URL with all demo controls — streaming toggle, scenario buttons, event log | P0 |
-| API key input and connect | Field to paste SENTINEL-AI key and establish WebSocket connection | P0 |
+| API key input and connect | Field to paste INDRA key and establish WebSocket connection | P0 |
 | Auto-stream toggle | Start/stop continuous background event generation every 3 seconds | P0 |
 | Fire once button | Immediately send one anomalous event for a specific scenario | P0 |
 | Continuous scenario toggle | Add a scenario to the auto-stream loop until manually stopped | P0 |
@@ -1055,7 +1055,7 @@ If the WebSocket connection fails during the demo, the mock org backend falls ba
 
 **Day 1 deliverables:**
 
-SENTINEL-AI core:
+INDRA core:
 - `data_generator.py` — Generates 500+ log events for 8 fake employees. Plants all four anomaly scenarios in the historical data so model training captures their patterns.
 - `isolation_forest.py` — Trains Isolation Forest on generated baseline features, saves model with joblib scoped to the demo org ID.
 - Flask app with core routes: `/api/ingest` (WebSocket handler), `/api/org/register`, `/api/upload/past-records`, `/api/alerts`, `/api/user/<id>`
@@ -1076,7 +1076,7 @@ Mock org portal:
 - Org portal page (fake internal dashboard for visual credibility)
 - Full demo run-through and timing practice
 
-**Acceptance criteria for Phase 1:** The presenter registers the mock org on SENTINEL-AI, uploads the CSV, pastes the API key into the mock org control panel, starts streaming, triggers the clearance violation scenario, and watches a CRITICAL alert appear on the SENTINEL-AI dashboard within 5 seconds — all in front of a judge.
+**Acceptance criteria for Phase 1:** The presenter registers the mock org on INDRA, uploads the CSV, pastes the API key into the mock org control panel, starts streaming, triggers the clearance violation scenario, and watches a CRITICAL alert appear on the INDRA dashboard within 5 seconds — all in front of a judge.
 
 ---
 
@@ -1126,7 +1126,7 @@ Raw log data: retained for 90 days (configurable). Processed events and risk sco
 | Tier 2 analysis cycle | Every 5 minutes | Configurable via Flask-APScheduler |
 | Dashboard load time | < 2 seconds | Firestore reads are cached client-side |
 | Alert delivery latency | < 5 seconds from event to dashboard | Firestore real-time listener |
-| WebSocket event delivery | < 100ms from mock org to SENTINEL-AI ingest | Single persistent TCP connection |
+| WebSocket event delivery | < 100ms from mock org to INDRA ingest | Single persistent TCP connection |
 | WebSocket reconnection | < 5 seconds after drop | Auto-reconnect logic in mock org client |
 | Onboarding pipeline | < 30 seconds for CSV processing and model training | For demo-sized datasets of ~500 events |
 | False positive rate | < 15% (hackathon target) | Measured against synthetic labeled data |
@@ -1148,7 +1148,7 @@ Raw log data: retained for 90 days (configurable). Processed events and risk sco
 - Communication content is never ingested. Only metadata.
 - LSTM implementation is deferred to Phase 2 and only attempted if Phase 1 and core Phase 2 features are stable.
 - The system does not integrate with real Active Directory, EDR, or physical access systems for the hackathon. All data comes from the synthetic generator or CSV uploads.
-- The mock organization portal is a demo tool only and is not part of the SENTINEL-AI product. In production, real organizations connect via Filebeat agents or SIEM webhooks.
+- The mock organization portal is a demo tool only and is not part of the INDRA product. In production, real organizations connect via Filebeat agents or SIEM webhooks.
 - All four processes (two Flask backends, two React frontends) must run simultaneously on the demo laptop. Ensure ports 3000, 3001, 4000, and 5000 are all free before the presentation.
 - The WebSocket fallback to HTTP POST is the safety net for demo reliability. Test both paths before the presentation.
 

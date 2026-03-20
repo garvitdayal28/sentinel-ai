@@ -61,12 +61,12 @@ const AdminPanel = () => {
     <div className="min-h-screen bg-gray-900 text-white p-6 font-sans">
       <header className="flex justify-between items-center mb-8 pb-4 border-b border-gray-700">
         <div>
-          <h1 className="text-2xl font-bold text-blue-400">SENTINEL-AI — Demo Control Room</h1>
+          <h1 className="text-2xl font-bold text-blue-400">INDRA — Demo Control Room</h1>
           <p className="text-gray-400 text-sm">Organization Status: Corporate (Simulated)</p>
         </div>
         <div className="flex gap-4 items-center">
-            <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${status?.is_connected_to_sentinel ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                {status?.is_connected_to_sentinel ? 'Connected to Sentinel-AI' : 'SENTINEL-AI DISCONNECTED'}
+            <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${status?.is_connected_to_indra ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                {status?.is_connected_to_indra ? 'Connected to INDRA' : 'INDRA DISCONNECTED'}
             </div>
           <button 
             onClick={handleToggleStreaming}
@@ -181,8 +181,8 @@ const AdminPanel = () => {
               Demo Tip
             </h3>
             <p className="text-sm opacity-80 leading-relaxed">
-                1. Start the main SENTINEL-AI dashboard first (port 3000/5000)<br/>
-                2. Copy API Key from SENTINEL-AI settings<br/>
+                1. Start the main INDRA dashboard first (port 3000/5000)<br/>
+                2. Copy API Key from INDRA settings<br/>
                 3. Ensure Mock Backend .env has the API key<br/>
                 4. Start streaming here to see live alerts on the main dashboard.
             </p>

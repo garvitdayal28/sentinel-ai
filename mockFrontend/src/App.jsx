@@ -15,7 +15,7 @@ function App() {
         <Route path="/portal" element={<OrgPortal />} />
         
         {/* Hidden Demo Admin Panel - In a real app this would be highly protected */}
-        <Route path="/sentinel-admin" element={<AdminPanel />} />
+        <Route path="/indra-admin" element={<AdminPanel />} />
       </Routes>
     </Router>
   );

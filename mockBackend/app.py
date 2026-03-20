@@ -14,9 +14,9 @@ app = Flask(__name__)
 CORS(app)
 scheduler = APScheduler()
 
-# Initialize dispatcher pointing to port 5000 (SENTINEL-AI backend)
-sentinel_url = os.getenv("SENTINEL_BACKEND_URL", "http://localhost:5000")
-dispatcher = EventDispatcher(sentinel_url)
+# Initialize dispatcher pointing to port 5000 (INDRA backend)
+indra_url = os.getenv("INDRA_BACKEND_URL", "http://localhost:5000")
+dispatcher = EventDispatcher(indra_url)
 
 # In-memory session state
 streaming_active = False
@@ -58,7 +58,7 @@ def get_status():
     return jsonify({
         "streaming_active": streaming_active,
         "interval": current_interval,
-        "is_connected_to_sentinel": dispatcher.is_connected,
+        "is_connected_to_indra": dispatcher.is_connected,
         "employees_count": len(EMPLOYEES)
     })
 
@@ -103,7 +103,7 @@ if __name__ == '__main__':
     scheduler.init_app(app)
     scheduler.start()
     
-    # Try connecting to SENTINEL-AI on startup if configured
+    # Try connecting to INDRA on startup if configured
     dispatcher.connect()
     
     print("Mock Organization Portal Backend running on port 4000.")

@@ -90,7 +90,7 @@ const OrgPortal = () => {
             <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
               <h3 className="font-bold text-lg mb-6">Recent Activity</h3>
               <div className="space-y-6">
-                <ActivityItem title="Project Report Submitted" time="2h ago" description="Final documentation for Project Sentinel V2" />
+                <ActivityItem title="Project Report Submitted" time="2h ago" description="Final documentation for Project INDRA V2" />
                 <ActivityItem title="Meeting Scheduled" time="4h ago" description="Weekly security sync-up with DevOps" />
                 <ActivityItem title="Database Query Complete" time="1d ago" description="Historical analysis of access records" />
                 <ActivityItem title="Document Downloaded" time="2d ago" description="Security guidelines for remote work" />
