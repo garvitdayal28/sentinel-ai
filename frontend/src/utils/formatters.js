@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — Formatters
+ * INDRA â€” Formatters
  * Timestamp, score, and byte size formatting helpers.
  */
 
@@ -7,7 +7,7 @@
  * Format an ISO timestamp to a human-readable relative or absolute string.
  */
 export const formatTimestamp = (isoString) => {
-  if (!isoString) return '—';
+  if (!isoString) return 'â€”';
   
   const date = new Date(isoString);
   const now = new Date();
@@ -32,7 +32,7 @@ export const formatTimestamp = (isoString) => {
  * Format a full datetime for display in tables/detail views.
  */
 export const formatDateTime = (isoString) => {
-  if (!isoString) return '—';
+  if (!isoString) return 'â€”';
   return new Date(isoString).toLocaleString('en-IN', {
     day: 'numeric',
     month: 'short',
@@ -55,10 +55,10 @@ export const formatBytes = (bytes) => {
 };
 
 /**
- * Format a risk score (0.0–1.0) as a percentage.
+ * Format a risk score (0.0â€“1.0) as a percentage.
  */
 export const formatRiskScore = (score) => {
-  if (score == null) return '—';
+  if (score == null) return 'â€”';
   return `${(score * 100).toFixed(0)}%`;
 };
 
@@ -66,6 +66,6 @@ export const formatRiskScore = (score) => {
  * Format a risk score as a number with 2 decimal places.
  */
 export const formatScore = (score) => {
-  if (score == null) return '—';
+  if (score == null) return 'â€”';
   return score.toFixed(2);
 };

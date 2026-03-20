@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — API Service
+ * INDRA â€” API Service
  * Axios instance pointing to Flask backend with interceptors.
  */
 
@@ -15,7 +15,7 @@ const api = axios.create({
   },
 });
 
-// Request interceptor — attach auth token
+// Request interceptor â€” attach auth token
 api.interceptors.request.use(
   (config) => {
     // TODO: Attach Firebase Auth ID token
@@ -26,7 +26,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor — handle errors
+// Response interceptor â€” handle errors
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -39,7 +39,7 @@ api.interceptors.response.use(
   }
 );
 
-// ─── API Methods ─────────────────────────────────────────────────────────────
+// â”€â”€â”€ API Methods â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const ingestEvents = (events) =>
   api.post('/ingest', { events });

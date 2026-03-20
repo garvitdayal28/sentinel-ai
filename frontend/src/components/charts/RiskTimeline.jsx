@@ -1,11 +1,11 @@
 /**
- * SENTINEL-AI — RiskTimeline Chart
+ * INDRA â€” RiskTimeline Chart
  * Recharts LineChart showing 30-day risk score trend.
  */
 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 
-// Mock data — replaced by real API data
+// Mock data â€” replaced by real API data
 const MOCK_DATA = Array.from({ length: 30 }, (_, i) => ({
   day: `Day ${i + 1}`,
   score: Math.random() * 0.5 + 0.1 + (i > 22 ? Math.random() * 0.3 : 0),

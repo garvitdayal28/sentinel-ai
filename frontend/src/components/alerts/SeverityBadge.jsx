@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — SeverityBadge
+ * INDRA â€” SeverityBadge
  * LOW / MEDIUM / CRITICAL colored pill with optional pulse animation.
  */
 

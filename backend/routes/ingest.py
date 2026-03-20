@@ -1,6 +1,6 @@
 """
-SENTINEL-AI — Ingest Route
-POST /api/ingest — Receives raw log events, writes to Firestore, runs Tier 1 scoring.
+INDRA â€” Ingest Route
+POST /api/ingest â€” Receives raw log events, writes to Firestore, runs Tier 1 scoring.
 """
 
 from flask import Blueprint, request, jsonify
@@ -57,7 +57,7 @@ def ingest_event():
             if "timestamp" not in event:
                 event["timestamp"] = datetime.utcnow().isoformat()
 
-            # TODO: Run through data cleaner → feature engineer → Tier 1 scoring
+            # TODO: Run through data cleaner â†’ feature engineer â†’ Tier 1 scoring
             anomaly_score = 0.0  # Placeholder until models are trained
 
             event["anomaly_score_tier1"] = anomaly_score

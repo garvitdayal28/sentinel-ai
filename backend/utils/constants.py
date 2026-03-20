@@ -1,9 +1,9 @@
 """
-SENTINEL-AI — Constants
+INDRA â€” Constants
 Fixed label encodings, threshold values, department lists, and other constants.
 """
 
-# ─── Event Type Encoding (Fixed Label Mapping) ───────────────────────────────
+# â”€â”€â”€ Event Type Encoding (Fixed Label Mapping) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 EVENT_TYPE_ENCODING = {
     "login": 0,
     "file_access": 1,
@@ -12,7 +12,7 @@ EVENT_TYPE_ENCODING = {
     "physical": 4,
 }
 
-# ─── Resource Type Encoding ──────────────────────────────────────────────────
+# â”€â”€â”€ Resource Type Encoding â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 RESOURCE_TYPE_ENCODING = {
     "file": 0,
     "database": 1,
@@ -20,7 +20,7 @@ RESOURCE_TYPE_ENCODING = {
     "network": 3,
 }
 
-# ─── Auth Method Encoding (Ordinal — higher = stronger) ─────────────────────
+# â”€â”€â”€ Auth Method Encoding (Ordinal â€” higher = stronger) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 AUTH_METHOD_ENCODING = {
     "password": 0,
     "SSO": 1,
@@ -28,7 +28,7 @@ AUTH_METHOD_ENCODING = {
     "biometric": 3,
 }
 
-# ─── Departments ─────────────────────────────────────────────────────────────
+# â”€â”€â”€ Departments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DEPARTMENTS = [
     "Engineering",
     "Research",
@@ -39,7 +39,7 @@ DEPARTMENTS = [
     "Executive",
 ]
 
-# ─── Clearance Levels ────────────────────────────────────────────────────────
+# â”€â”€â”€ Clearance Levels â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CLEARANCE_LEVELS = {
     1: "Public",
     2: "Internal",
@@ -48,26 +48,26 @@ CLEARANCE_LEVELS = {
     5: "Top Secret",
 }
 
-# ─── Default Risk Thresholds ─────────────────────────────────────────────────
+# â”€â”€â”€ Default Risk Thresholds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 DEFAULT_THRESHOLDS = {
     "LOW": 0.4,
     "MEDIUM": 0.7,
     "CRITICAL": 1.0,
 }
 
-# ─── Alert Statuses ──────────────────────────────────────────────────────────
+# â”€â”€â”€ Alert Statuses â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 ALERT_STATUSES = ["OPEN", "ACKNOWLEDGED", "CONFIRMED", "DISMISSED"]
 
-# ─── Threat Personas ─────────────────────────────────────────────────────────
+# â”€â”€â”€ Threat Personas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 THREAT_PERSONAS = ["MALICIOUS", "NEGLIGENT", "COMPROMISED"]
 
-# ─── Outlier Caps (Winsorization) ────────────────────────────────────────────
+# â”€â”€â”€ Outlier Caps (Winsorization) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 OUTLIER_CAPS = {
     "session_duration_minutes": 960,   # 16 hours
     "failed_auth_attempts": 100,       # Per day
 }
 
-# ─── Unknown / Default Values ────────────────────────────────────────────────
+# â”€â”€â”€ Unknown / Default Values â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 UNKNOWN_DEVICE = "UNKNOWN_DEVICE"
 DEFAULT_CITY = "Delhi"
 DEFAULT_AUTH_METHOD = "password"

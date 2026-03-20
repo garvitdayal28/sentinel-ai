@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — Alert Feed Page
+ * INDRA â€” Alert Feed Page
  * Paginated + filterable alert list.
  */
 

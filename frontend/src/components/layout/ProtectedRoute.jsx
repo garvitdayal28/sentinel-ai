@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — ProtectedRoute
+ * INDRA â€” ProtectedRoute
  * Wraps pages requiring authentication. Checks Firebase Auth + role.
  */
 

@@ -1,6 +1,6 @@
 """
-SENTINEL-AI — Analyze Route
-POST /api/analyze — Triggers manual Tier 2 deep analysis cycle.
+INDRA â€” Analyze Route
+POST /api/analyze â€” Triggers manual Tier 2 deep analysis cycle.
 """
 
 from flask import Blueprint, request, jsonify
@@ -36,7 +36,7 @@ def trigger_analysis():
         user_ids = data.get("user_ids", [])
         force_all = data.get("force_all", False)
 
-        logger.info(f"Manual analysis triggered — users: {user_ids or 'all flagged'}")
+        logger.info(f"Manual analysis triggered â€” users: {user_ids or 'all flagged'}")
 
         # TODO: Run Tier 2 analysis pipeline
         # 1. Aggregate daily features for target users

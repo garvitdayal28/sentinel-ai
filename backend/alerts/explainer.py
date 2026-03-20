@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — SHAP Explainer
+INDRA â€” SHAP Explainer
 Computes SHAP values for XGBoost predictions and formats them for the frontend.
 """
 

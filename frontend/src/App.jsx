@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — App Root
+ * INDRA â€” App Root
  * Router setup + Firebase auth gate
  */
 
@@ -20,7 +20,7 @@ export default function App() {
       {/* Public Route */}
       <Route path="/login" element={<Login />} />
 
-      {/* Protected Routes — wrapped with Navbar layout */}
+      {/* Protected Routes â€” wrapped with Navbar layout */}
       <Route
         path="/*"
         element={

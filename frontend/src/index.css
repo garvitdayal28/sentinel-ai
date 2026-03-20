@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ─── SENTINEL-AI Design Tokens (Tailwind v4 Theme) ─────────────────────── */
+/* â”€â”€â”€ INDRA Design Tokens (Tailwind v4 Theme) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 @theme {
   --color-primary: #6366f1;
@@ -20,7 +20,7 @@
   --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-/* ─── Base Overrides (after Tailwind preflight) ─────────────────────────── */
+/* â”€â”€â”€ Base Overrides (after Tailwind preflight) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 body {
   background-color: var(--color-bg-primary);
@@ -30,7 +30,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ─── Scrollbar ─────────────────────────────────────────────────────────── */
+/* â”€â”€â”€ Scrollbar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 ::-webkit-scrollbar {
   width: 6px;

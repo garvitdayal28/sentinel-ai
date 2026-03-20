@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — AlertCard
+ * INDRA â€” AlertCard
  * Single alert row for feed + overview.
  */
 
@@ -23,7 +23,7 @@ export default function AlertCard({ alert, compact = false }) {
             <p className="text-white text-sm font-medium truncate">
               {alert.user_id}
               {!compact && alert.threat_persona && (
-                <span className="text-slate-500 font-normal ml-2">· {alert.threat_persona}</span>
+                <span className="text-slate-500 font-normal ml-2">Â· {alert.threat_persona}</span>
               )}
             </p>
             {topFeature && (

@@ -1,7 +1,7 @@
 """
-SENTINEL-AI — Users Route
-GET /api/users       — List all users from Firestore
-GET /api/user/<id>   — Full user profile with baseline + risk history
+INDRA â€” Users Route
+GET /api/users       â€” List all users from Firestore
+GET /api/user/<id>   â€” Full user profile with baseline + risk history
 """
 
 from flask import Blueprint, request, jsonify
@@ -19,14 +19,14 @@ def get_users():
     List all users from Firestore with current risk score summary.
     
     Query params:
-        department  — Filter by department
-        limit       — Max results (default 50)
+        department  â€” Filter by department
+        limit       â€” Max results (default 50)
     """
     try:
         department = request.args.get("department")
         limit_val = int(request.args.get("limit", 50))
 
-        logger.info(f"Fetching users — dept={department}")
+        logger.info(f"Fetching users â€” dept={department}")
 
         users = fb.get_all_users(limit=limit_val)
 

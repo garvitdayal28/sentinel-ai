@@ -1,6 +1,6 @@
 /**
- * SENTINEL-AI — Risk Color Utilities
- * Severity → color class mapping for consistent theming.
+ * INDRA â€” Risk Color Utilities
+ * Severity â†’ color class mapping for consistent theming.
  */
 
 export const SEVERITY_COLORS = {

@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — React Entry Point
+ * INDRA â€” React Entry Point
  */
 
 import { StrictMode } from 'react';

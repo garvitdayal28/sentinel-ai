@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — BaselineCard
+ * INDRA â€” BaselineCard
  * User's normal behavior stats summary card.
  */
 

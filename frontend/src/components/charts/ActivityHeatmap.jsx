@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — ActivityHeatmap
+ * INDRA â€” ActivityHeatmap
  * Login frequency heatmap visualization.
  */
 
@@ -59,7 +59,7 @@ export default function ActivityHeatmap({ data = null }) {
                   <div
                     key={hour}
                     className={`w-3 h-3 rounded-sm ${getHeatColor(val, maxVal)} cursor-pointer`}
-                    title={`${day} ${hour}:00 — ${val} events`}
+                    title={`${day} ${hour}:00 â€” ${val} events`}
                   />
                 );
               })}

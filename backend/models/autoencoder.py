@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Autoencoder Model (Tier 2)
+INDRA â€” Autoencoder Model (Tier 2)
 PyTorch encoder-decoder for behavioral drift detection via reconstruction error.
 """
 
@@ -18,12 +18,12 @@ DEFAULT_MODEL_PATH = os.path.join(os.path.dirname(__file__), "saved", "autoencod
 DEFAULT_SCALER_PATH = os.path.join(os.path.dirname(__file__), "saved", "minmax_scaler.pkl")
 
 
-# ─── Model Architecture ──────────────────────────────────────────────────────
+# â”€â”€â”€ Model Architecture â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class InsiderThreatAutoencoder(nn.Module):
     """
     Encoder-decoder architecture for behavioral anomaly detection.
-    Trained on normal behavior → high reconstruction error = anomalous.
+    Trained on normal behavior â†’ high reconstruction error = anomalous.
     """
 
     def __init__(self, input_dim: int, bottleneck_dim: int = 4):
@@ -51,7 +51,7 @@ class InsiderThreatAutoencoder(nn.Module):
         return decoded
 
 
-# ─── Training ─────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Training â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def train_autoencoder(
     X: np.ndarray,
@@ -85,7 +85,7 @@ def train_autoencoder(
 
         if (epoch + 1) % 10 == 0:
             avg_loss = total_loss / len(loader)
-            logger.info(f"  Epoch {epoch+1}/{epochs} — Loss: {avg_loss:.6f}")
+            logger.info(f"  Epoch {epoch+1}/{epochs} â€” Loss: {avg_loss:.6f}")
 
     os.makedirs(os.path.dirname(save_path), exist_ok=True)
     torch.save(model.state_dict(), save_path)
@@ -94,7 +94,7 @@ def train_autoencoder(
     return model
 
 
-# ─── Loading ──────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Loading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def load_autoencoder(input_dim: int, model_path: str = DEFAULT_MODEL_PATH) -> InsiderThreatAutoencoder:
     """Load a pre-trained autoencoder."""
@@ -106,7 +106,7 @@ def load_autoencoder(input_dim: int, model_path: str = DEFAULT_MODEL_PATH) -> In
     return model
 
 
-# ─── Scoring ──────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Scoring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def compute_reconstruction_error(model: InsiderThreatAutoencoder, X: np.ndarray) -> np.ndarray:
     """

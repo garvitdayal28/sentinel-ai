@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — ShapChart
+ * INDRA â€” ShapChart
  * Recharts BarChart showing SHAP feature contributions for an alert.
  */
 

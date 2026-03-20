@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — DBSCAN Peer Group Clustering (Tier 2)
+INDRA â€” DBSCAN Peer Group Clustering (Tier 2)
 Clusters users by behavioral features; outliers (label=-1) are risk signals.
 """
 

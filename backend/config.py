@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Configuration
+INDRA â€” Configuration
 Loads environment variables and exports Firebase config + risk thresholds.
 """
 
@@ -13,7 +13,7 @@ class Config:
     """Flask configuration loaded from .env"""
 
     # Flask
-    SECRET_KEY = os.getenv("SECRET_KEY", "sentinel-ai-dev-key")
+    SECRET_KEY = os.getenv("SECRET_KEY", "INDRA-dev-key")
     DEBUG = os.getenv("FLASK_DEBUG", "True").lower() == "true"
 
     # Firebase
