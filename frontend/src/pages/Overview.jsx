@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — Overview Dashboard
+ * INDRA â€” Overview Dashboard
  * Landing screen: alert feed, org risk trend, top risk users.
  */
 

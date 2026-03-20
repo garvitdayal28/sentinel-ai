@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — User Profile Page
+ * INDRA â€” User Profile Page
  * Per-user risk timeline + activity log + baseline stats.
  */
 
@@ -49,7 +49,7 @@ export default function UserProfile() {
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-white">{profile.name}</h1>
           <p className="text-slate-400 text-sm mt-1">
-            {profile.department} · Clearance Level {profile.clearance_level} · {profile.user_id}
+            {profile.department} Â· Clearance Level {profile.clearance_level} Â· {profile.user_id}
           </p>
         </div>
         <div className="text-right">

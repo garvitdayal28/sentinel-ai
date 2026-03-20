@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — Firebase Service
+ * INDRA â€” Firebase Service
  * Firestore real-time listener setup + Auth helpers.
  */
 
@@ -22,7 +22,7 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// ─── Auth Helpers ────────────────────────────────────────────────────────────
+// â”€â”€â”€ Auth Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const loginWithEmail = (email, password) =>
   signInWithEmailAndPassword(auth, email, password);
@@ -32,7 +32,7 @@ export const logoutUser = () => signOut(auth);
 export const onAuthChange = (callback) =>
   onAuthStateChanged(auth, callback);
 
-// ─── Real-Time Listeners ─────────────────────────────────────────────────────
+// â”€â”€â”€ Real-Time Listeners â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const subscribeToAlerts = (callback, maxAlerts = 50) => {
   const alertsQuery = query(

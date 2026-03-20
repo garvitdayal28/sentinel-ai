@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Data Cleaner
+INDRA â€” Data Cleaner
 All 7 cleaning steps: dedup, missing value handling, timestamp validation,
 categorical encoding, feature scaling, class imbalance, outlier capping.
 """
@@ -21,7 +21,7 @@ from utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-# ─── Step 1: Duplicate Removal ────────────────────────────────────────────────
+# â”€â”€â”€ Step 1: Duplicate Removal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def remove_duplicates(df: pd.DataFrame, subset: list = None) -> pd.DataFrame:
     """Remove duplicate events based on key columns."""
@@ -31,11 +31,11 @@ def remove_duplicates(df: pd.DataFrame, subset: list = None) -> pd.DataFrame:
     subset = [col for col in subset if col in df.columns]
     before = len(df)
     df = df.drop_duplicates(subset=subset, keep="first")
-    logger.info(f"Step 1 — Removed {before - len(df)} duplicate rows")
+    logger.info(f"Step 1 â€” Removed {before - len(df)} duplicate rows")
     return df
 
 
-# ─── Step 2: Missing Value Handling ──────────────────────────────────────────
+# â”€â”€â”€ Step 2: Missing Value Handling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def handle_missing_values(df: pd.DataFrame) -> pd.DataFrame:
     """Apply field-specific imputation strategies."""
@@ -60,11 +60,11 @@ def handle_missing_values(df: pd.DataFrame) -> pd.DataFrame:
     if "biometric_result" in df.columns:
         df["biometric_result"] = df["biometric_result"].fillna("NO_RECORD")
 
-    logger.info("Step 2 — Missing values handled")
+    logger.info("Step 2 â€” Missing values handled")
     return df
 
 
-# ─── Step 3: Timestamp Validation ────────────────────────────────────────────
+# â”€â”€â”€ Step 3: Timestamp Validation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def validate_timestamps(df: pd.DataFrame) -> pd.DataFrame:
     """Parse, validate, and normalize timestamps to UTC."""
@@ -74,18 +74,18 @@ def validate_timestamps(df: pd.DataFrame) -> pd.DataFrame:
     df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce")
     null_ts = df["timestamp"].isna().sum()
     if null_ts > 0:
-        logger.warning(f"Step 3 — Dropping {null_ts} rows with unparseable timestamps")
+        logger.warning(f"Step 3 â€” Dropping {null_ts} rows with unparseable timestamps")
         df = df.dropna(subset=["timestamp"])
 
     # Drop events > 90 days old
     cutoff = pd.Timestamp.utcnow() - pd.Timedelta(days=90)
     df = df[df["timestamp"] >= cutoff]
 
-    logger.info("Step 3 — Timestamps validated and normalized to UTC")
+    logger.info("Step 3 â€” Timestamps validated and normalized to UTC")
     return df
 
 
-# ─── Step 4: Categorical Encoding ────────────────────────────────────────────
+# â”€â”€â”€ Step 4: Categorical Encoding â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def encode_categoricals(df: pd.DataFrame) -> pd.DataFrame:
     """Apply fixed label encoding to categorical fields."""
@@ -98,11 +98,11 @@ def encode_categoricals(df: pd.DataFrame) -> pd.DataFrame:
     if "auth_method" in df.columns:
         df["auth_method_encoded"] = df["auth_method"].map(AUTH_METHOD_ENCODING).fillna(0).astype(int)
 
-    logger.info("Step 4 — Categorical fields encoded")
+    logger.info("Step 4 â€” Categorical fields encoded")
     return df
 
 
-# ─── Step 5: Feature Scaling ─────────────────────────────────────────────────
+# â”€â”€â”€ Step 5: Feature Scaling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def scale_features(
     df: pd.DataFrame,
@@ -126,17 +126,17 @@ def scale_features(
         if save_path:
             os.makedirs(os.path.dirname(save_path), exist_ok=True)
             joblib.dump(scaler, save_path)
-            logger.info(f"Step 5 — Scaler saved to {save_path}")
+            logger.info(f"Step 5 â€” Scaler saved to {save_path}")
     else:
         if save_path and os.path.exists(save_path):
             scaler = joblib.load(save_path)
         df[existing_cols] = scaler.transform(df[existing_cols])
 
-    logger.info(f"Step 5 — {scaler_type} scaling applied to {len(existing_cols)} columns")
+    logger.info(f"Step 5 â€” {scaler_type} scaling applied to {len(existing_cols)} columns")
     return df
 
 
-# ─── Step 6: Class Imbalance (XGBoost Training Only) ─────────────────────────
+# â”€â”€â”€ Step 6: Class Imbalance (XGBoost Training Only) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def apply_smote(X: pd.DataFrame, y: pd.Series):
     """Apply SMOTE oversampling for XGBoost training."""
@@ -144,14 +144,14 @@ def apply_smote(X: pd.DataFrame, y: pd.Series):
         from imblearn.over_sampling import SMOTE
         smote = SMOTE(random_state=42)
         X_resampled, y_resampled = smote.fit_resample(X, y)
-        logger.info(f"Step 6 — SMOTE applied: {len(X)} → {len(X_resampled)} samples")
+        logger.info(f"Step 6 â€” SMOTE applied: {len(X)} â†’ {len(X_resampled)} samples")
         return X_resampled, y_resampled
     except ImportError:
         logger.warning("imbalanced-learn not installed; skipping SMOTE")
         return X, y
 
 
-# ─── Step 7: Outlier Capping (Winsorization) ─────────────────────────────────
+# â”€â”€â”€ Step 7: Outlier Capping (Winsorization) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def cap_outliers(df: pd.DataFrame) -> pd.DataFrame:
     """Cap extreme values to prevent baseline poisoning."""
@@ -165,11 +165,11 @@ def cap_outliers(df: pd.DataFrame) -> pd.DataFrame:
     if "failed_auth_attempts" in df.columns:
         df["failed_auth_attempts"] = df["failed_auth_attempts"].clip(upper=100)
 
-    logger.info("Step 7 — Outliers capped (Winsorization)")
+    logger.info("Step 7 â€” Outliers capped (Winsorization)")
     return df
 
 
-# ─── Full Cleaning Pipeline ──────────────────────────────────────────────────
+# â”€â”€â”€ Full Cleaning Pipeline â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def clean_data(df: pd.DataFrame, fit_scalers: bool = True, save_dir: str = None) -> pd.DataFrame:
     """Run all 7 cleaning steps in sequence."""
@@ -182,5 +182,5 @@ def clean_data(df: pd.DataFrame, fit_scalers: bool = True, save_dir: str = None)
     df = cap_outliers(df)
     # Scaling is deferred to model-specific preprocessing
 
-    logger.info("✅ Data cleaning pipeline complete")
+    logger.info("âœ… Data cleaning pipeline complete")
     return df

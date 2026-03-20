@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Synthetic Data Generator
+INDRA â€” Synthetic Data Generator
 Generates realistic login, access, communication, physical, and HR logs
 with planted anomaly scenarios for demo/testing.
 """
@@ -12,7 +12,7 @@ import uuid
 import os
 
 
-# ─── Constants ────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 DEPARTMENTS = ["Engineering", "Research", "Finance", "HR", "IT", "Security", "Executive"]
 CLEARANCE_LEVELS = [1, 2, 3, 4, 5]  # 1 = lowest, 5 = highest (classified)
@@ -27,7 +27,7 @@ NUM_DAYS = 30
 EVENTS_PER_USER_PER_DAY = 15
 
 
-# ─── User Profile Generator ──────────────────────────────────────────────────
+# â”€â”€â”€ User Profile Generator â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def generate_user_roster(num_users: int = NUM_USERS) -> pd.DataFrame:
     """Generate a roster of fake employees with departments and clearance levels."""
@@ -51,7 +51,7 @@ def generate_user_roster(num_users: int = NUM_USERS) -> pd.DataFrame:
     return pd.DataFrame(users)
 
 
-# ─── Login Log Generator ─────────────────────────────────────────────────────
+# â”€â”€â”€ Login Log Generator â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def generate_login_logs(users_df: pd.DataFrame, num_days: int = NUM_DAYS) -> pd.DataFrame:
     """Generate synthetic login records for all users."""
@@ -80,7 +80,7 @@ def generate_login_logs(users_df: pd.DataFrame, num_days: int = NUM_DAYS) -> pd.
     return pd.DataFrame(records)
 
 
-# ─── Access Log Generator ────────────────────────────────────────────────────
+# â”€â”€â”€ Access Log Generator â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def generate_access_logs(users_df: pd.DataFrame, num_days: int = NUM_DAYS) -> pd.DataFrame:
     """Generate file/database/application access logs."""
@@ -107,10 +107,10 @@ def generate_access_logs(users_df: pd.DataFrame, num_days: int = NUM_DAYS) -> pd
     return pd.DataFrame(records)
 
 
-# ─── Communication Metadata Generator ────────────────────────────────────────
+# â”€â”€â”€ Communication Metadata Generator â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def generate_comm_metadata(users_df: pd.DataFrame, num_days: int = NUM_DAYS) -> pd.DataFrame:
-    """Generate communication metadata (never content — headers/metadata only)."""
+    """Generate communication metadata (never content â€” headers/metadata only)."""
     records = []
     base_date = datetime.utcnow() - timedelta(days=num_days)
 
@@ -132,7 +132,7 @@ def generate_comm_metadata(users_df: pd.DataFrame, num_days: int = NUM_DAYS) -> 
     return pd.DataFrame(records)
 
 
-# ─── Physical Access Log Generator ───────────────────────────────────────────
+# â”€â”€â”€ Physical Access Log Generator â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def generate_physical_logs(users_df: pd.DataFrame, num_days: int = NUM_DAYS) -> pd.DataFrame:
     """Generate badge/biometric physical access records."""
@@ -159,21 +159,21 @@ def generate_physical_logs(users_df: pd.DataFrame, num_days: int = NUM_DAYS) -> 
     return pd.DataFrame(records)
 
 
-# ─── Anomaly Scenario Planter ─────────────────────────────────────────────────
+# â”€â”€â”€ Anomaly Scenario Planter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def plant_anomalies(login_df: pd.DataFrame, access_df: pd.DataFrame, users_df: pd.DataFrame) -> tuple:
     """
     Inject 3-4 clear anomaly scenarios into the generated data:
-    1. Bulk downloader (USR-0006 — resigned, mass file access)
-    2. Impossible travel (USR-0010 — login from Delhi then Mumbai within 30 min)
-    3. Clearance mismatch (USR-0015 — clearance 1 accessing clearance 5 resources)
-    4. Off-hours exfiltration (USR-0023 — resigned, 2 AM bulk access)
+    1. Bulk downloader (USR-0006 â€” resigned, mass file access)
+    2. Impossible travel (USR-0010 â€” login from Delhi then Mumbai within 30 min)
+    3. Clearance mismatch (USR-0015 â€” clearance 1 accessing clearance 5 resources)
+    4. Off-hours exfiltration (USR-0023 â€” resigned, 2 AM bulk access)
     """
     # TODO: Implement anomaly injection logic
     return login_df, access_df
 
 
-# ─── Main Generator ──────────────────────────────────────────────────────────
+# â”€â”€â”€ Main Generator â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def generate_all_data(output_dir: str = None) -> dict:
     """Generate all synthetic datasets and save to CSV."""
@@ -210,4 +210,4 @@ if __name__ == "__main__":
     data = generate_all_data()
     for name, df in data.items():
         print(f"  {name}: {len(df)} records")
-    print("✅ Synthetic data generated successfully.")
+    print("âœ… Synthetic data generated successfully.")

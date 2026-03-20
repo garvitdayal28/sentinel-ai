@@ -1,7 +1,7 @@
 """
-SENTINEL-AI — Alerts Route
-GET  /api/alerts         — List all alerts (with filters) from Firestore
-PATCH /api/alerts/<id>   — Update alert status (confirm/dismiss/escalate)
+INDRA â€” Alerts Route
+GET  /api/alerts         â€” List all alerts (with filters) from Firestore
+PATCH /api/alerts/<id>   â€” Update alert status (confirm/dismiss/escalate)
 """
 
 from flask import Blueprint, request, jsonify
@@ -19,11 +19,11 @@ def get_alerts():
     Retrieve alerts from Firestore with optional filters.
     
     Query params:
-        severity  — LOW, MEDIUM, CRITICAL
-        status    — OPEN, ACKNOWLEDGED, CONFIRMED, DISMISSED
-        user_id   — Filter by specific user
-        limit     — Max results (default 50)
-        offset    — Pagination offset
+        severity  â€” LOW, MEDIUM, CRITICAL
+        status    â€” OPEN, ACKNOWLEDGED, CONFIRMED, DISMISSED
+        user_id   â€” Filter by specific user
+        limit     â€” Max results (default 50)
+        offset    â€” Pagination offset
     """
     try:
         severity = request.args.get("severity")
@@ -40,7 +40,7 @@ def get_alerts():
         if user_id:
             filters["user_id"] = user_id
 
-        logger.info(f"Fetching alerts — severity={severity}, status={status}, user={user_id}")
+        logger.info(f"Fetching alerts â€” severity={severity}, status={status}, user={user_id}")
 
         alerts = fb.get_alerts(filters=filters, limit=limit_val, offset=offset_val)
 
@@ -77,7 +77,7 @@ def update_alert(alert_id):
         analyst_id = data.get("analyst_id")
         resolution_note = data.get("resolution_note", "")
 
-        logger.info(f"Updating alert {alert_id} → {new_status} by {analyst_id}")
+        logger.info(f"Updating alert {alert_id} â†’ {new_status} by {analyst_id}")
 
         updates = {}
         if new_status:
@@ -96,7 +96,7 @@ def update_alert(alert_id):
                 "new_status": new_status,
             }), 200
         else:
-            return jsonify({"error": "Failed to update — Firestore unavailable"}), 503
+            return jsonify({"error": "Failed to update â€” Firestore unavailable"}), 503
 
     except Exception as e:
         logger.error(f"Update alert error: {e}")

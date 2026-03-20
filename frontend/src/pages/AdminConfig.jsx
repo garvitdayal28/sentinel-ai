@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — Admin Configuration Panel
+ * INDRA â€” Admin Configuration Panel
  * Threshold config + user roster management (role-gated).
  */
 
@@ -52,8 +52,8 @@ export default function AdminConfig() {
           </h2>
           <div className="space-y-4">
             {[
-              { key: 'low', label: 'Low → Medium', color: 'text-green-400' },
-              { key: 'medium', label: 'Medium → Critical', color: 'text-amber-400' },
+              { key: 'low', label: 'Low â†’ Medium', color: 'text-green-400' },
+              { key: 'medium', label: 'Medium â†’ Critical', color: 'text-amber-400' },
               { key: 'critical', label: 'Max Score', color: 'text-red-400' },
             ].map(({ key, label, color }) => (
               <div key={key}>

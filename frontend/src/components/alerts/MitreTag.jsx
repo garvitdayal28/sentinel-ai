@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — MitreTag
+ * INDRA â€” MitreTag
  * MITRE ATT&CK technique chip with tooltip description.
  */
 

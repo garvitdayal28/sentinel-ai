@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Behavioral Baseline Builder
+INDRA â€” Behavioral Baseline Builder
 Builds per-user rolling behavioral baselines using Exponential Moving Average (EMA).
 """
 
@@ -49,7 +49,7 @@ def compute_deviation_scores(
 ) -> pd.DataFrame:
     """
     Compute deviation scores: how far today's behavior is from baseline.
-    Returns a DataFrame with z-score–like deviation columns per user per day.
+    Returns a DataFrame with z-scoreâ€“like deviation columns per user per day.
     """
     merged = daily_agg.merge(baselines, on="user_id", how="left", suffixes=("", "_bl"))
 

@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — Entity Relationship Graph
+ * INDRA â€” Entity Relationship Graph
  * Interactive force-directed network graph for lateral movement investigation.
  */
 
@@ -58,7 +58,7 @@ export default function EntityGraph() {
             Entity Relationship Graph
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            User ↔ System ↔ File relationship network
+            User â†” System â†” File relationship network
           </p>
         </div>
         <div className="flex gap-2">
@@ -87,7 +87,7 @@ export default function EntityGraph() {
               <Network className="w-12 h-12 mx-auto mb-3 opacity-30" />
               <p>Force-directed graph renders here</p>
               <p className="text-xs mt-1">
-                {graphData.nodes.length} nodes · {graphData.links.length} connections
+                {graphData.nodes.length} nodes Â· {graphData.links.length} connections
               </p>
             </div>
           </div>

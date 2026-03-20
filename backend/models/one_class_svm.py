@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — One-Class SVM Model (Tier 1 Supplementary)
+INDRA â€” One-Class SVM Model (Tier 1 Supplementary)
 Runs in parallel with Isolation Forest for ensemble confidence.
 """
 

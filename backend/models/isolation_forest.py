@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Isolation Forest Model (Tier 1)
+INDRA â€” Isolation Forest Model (Tier 1)
 Train, save, load, and score events using Isolation Forest.
 """
 

@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Feature Engineer
+INDRA â€” Feature Engineer
 Constructs event-level and session-level features for ML consumption.
 """
 
@@ -10,7 +10,7 @@ from utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-# ─── Event-Level Features (Tier 1 — Real-Time) ───────────────────────────────
+# â”€â”€â”€ Event-Level Features (Tier 1 â€” Real-Time) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def compute_event_features(events_df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -34,13 +34,13 @@ def compute_event_features(events_df: pd.DataFrame) -> pd.DataFrame:
     if "device_id" in df.columns:
         user_first_device = df.groupby("user_id")["device_id"].apply(set).to_dict()
         # Mark as new if device hasn't been seen before in the user's history
-        df["is_new_device"] = 0  # Placeholder — requires stateful tracking
+        df["is_new_device"] = 0  # Placeholder â€” requires stateful tracking
     else:
         df["is_new_device"] = 0
 
     # New IP detection
     if "source_ip" in df.columns:
-        df["is_new_ip"] = 0  # Placeholder — requires stateful tracking
+        df["is_new_ip"] = 0  # Placeholder â€” requires stateful tracking
     else:
         df["is_new_ip"] = 0
 
@@ -58,7 +58,7 @@ def compute_event_features(events_df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-# ─── Session / Daily Aggregate Features (Tier 2 — Deep Analysis) ─────────────
+# â”€â”€â”€ Session / Daily Aggregate Features (Tier 2 â€” Deep Analysis) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def compute_daily_aggregates(events_df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -87,7 +87,7 @@ def compute_daily_aggregates(events_df: pd.DataFrame) -> pd.DataFrame:
     return aggregates
 
 
-# ─── Full Feature Engineering Pipeline ────────────────────────────────────────
+# â”€â”€â”€ Full Feature Engineering Pipeline â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def engineer_features(events_df: pd.DataFrame, output_dir: str = None) -> dict:
     """

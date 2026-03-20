@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — XGBoost Ensemble Risk Scorer (Tier 2 Final)
+INDRA â€” XGBoost Ensemble Risk Scorer (Tier 2 Final)
 Combines all upstream model outputs + rule-based signals into unified risk score.
 """
 
@@ -77,7 +77,7 @@ def load(model_path: str = DEFAULT_MODEL_PATH) -> xgb.XGBClassifier:
 
 def score(model: xgb.XGBClassifier, X: pd.DataFrame) -> np.ndarray:
     """
-    Produce unified risk scores (0.0–1.0) per user.
+    Produce unified risk scores (0.0â€“1.0) per user.
     Uses predict_proba for continuous scoring.
     """
     feature_cols = [c for c in ENSEMBLE_FEATURES if c in X.columns]

@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — Login Page
+ * INDRA â€” Login Page
  * Firebase Auth login screen with email/password.
  */
 
@@ -56,9 +56,9 @@ export default function Login() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600/20 mb-4">
             <Shield className="w-8 h-8 text-indigo-400" />
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">SENTINEL-AI</h1>
+          <h1 className="text-3xl font-bold text-white tracking-tight">INDRA</h1>
           <p className="text-slate-400 mt-2 text-sm">
-            Security Enforcement & Threat Intelligence Network
+            Intelligent Network for Detection, Risk-assessment, and Analytics
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 bg-[#0f172a] border border-[#334155] rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-                  placeholder="analyst@sentinel.ai"
+                  placeholder="analyst@indra.ai"
                 />
               </div>
             </div>
@@ -99,7 +99,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 bg-[#0f172a] border border-[#334155] rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-                  placeholder="••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 />
               </div>
             </div>

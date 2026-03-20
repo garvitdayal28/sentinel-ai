@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — MITRE ATT&CK Mapper
+INDRA â€” MITRE ATT&CK Mapper
 Static lookup table mapping detected behaviors to MITRE ATT&CK technique IDs.
 """
 
@@ -69,7 +69,7 @@ def map_behaviors_to_mitre(detected_behaviors: list) -> list:
     for behavior in detected_behaviors:
         if behavior in MITRE_MAPPING:
             techniques.append(MITRE_MAPPING[behavior])
-            logger.info(f"Mapped '{behavior}' → {MITRE_MAPPING[behavior]['id']}")
+            logger.info(f"Mapped '{behavior}' â†’ {MITRE_MAPPING[behavior]['id']}")
         else:
             logger.warning(f"No MITRE mapping found for behavior: {behavior}")
 

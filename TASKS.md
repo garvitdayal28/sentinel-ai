@@ -1,4 +1,5 @@
-# SENTINEL-AI — Task List
+# INDRA — Task List
+**Intelligent Network for Detection, Risk-assessment, and Analytics**
 
 > Derived from **SENTINEL_AI_PRD_v1.2** • Status tracked with `[ ]` / `[/]` / `[x]`
 
@@ -305,7 +306,7 @@
 
 ### 9. WebSocket Real-Time Integration
 
-#### 9a. SENTINEL-AI WebSocket Server
+#### 9a. INDRA WebSocket Server
 
 - [ ] Implement WebSocket server in Flask using `flask-socketio` + `eventlet`
 - [ ] Connection auth: validate API key on connect, close if invalid
@@ -338,7 +339,7 @@
   - [ ] Scenario 3 — Clearance Violation (EMP002, HR querying satellite_data)
   - [ ] Scenario 4 — Slow Escalator (EMP005, progressive sensitivity increase)
 - [ ] `dispatcher.py` — WebSocket connection manager:
-  - [ ] Connect to SENTINEL-AI at port 5000
+  - [ ] Connect to INDRA at port 5000
   - [ ] Send auth message with API key
   - [ ] Auto-reconnect after 3-second wait on drop
   - [ ] HTTP POST fallback if WebSocket fails within 5 seconds
@@ -350,11 +351,11 @@
 - [ ] `EmployeeLogin.jsx` — Fake internal portal login:
   - [ ] Dark navy background, org logo placeholder
   - [ ] Employee ID field, restricted access disclaimer
-  - [ ] SENTINEL-AI credit footer
+  - [ ] INDRA credit footer
 - [ ] `OrgPortal.jsx` — Generic internal dashboard:
   - [ ] Fake canteen menu, leave balance, announcements widgets
   - [ ] Visual credibility for demo only
-- [ ] `AdminPanel.jsx` — Demo control room (accessible at `/sentinel-admin`):
+- [ ] `AdminPanel.jsx` — Demo control room (accessible at `/indra-admin`):
   - [ ] API key input field + Connect button
   - [ ] Connection status indicator (green/red badge, real-time)
   - [ ] Auto-stream Start/Stop toggle (sends normal events every 3 seconds)

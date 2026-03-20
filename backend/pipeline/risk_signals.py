@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Risk Signal Extraction
+INDRA â€” Risk Signal Extraction
 Rule-based boolean flag extraction. These flags feed into ML models as features.
 """
 
@@ -9,7 +9,7 @@ from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-# ─── Thresholds ───────────────────────────────────────────────────────────────
+# â”€â”€â”€ Thresholds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 IMPOSSIBLE_TRAVEL_KM = 500       # Minimum distance for impossible travel (km)
 IMPOSSIBLE_TRAVEL_MINUTES = 60   # Maximum time window (minutes)
@@ -24,7 +24,7 @@ def extract_impossible_travel(events_df: pd.DataFrame) -> pd.Series:
     Flag events where a user logged in from two geographically distant
     locations within a short time window.
     """
-    # Placeholder — requires geolocation distance calculation
+    # Placeholder â€” requires geolocation distance calculation
     flag = pd.Series(0, index=events_df.index, name="impossible_travel_flag")
     logger.info("Extracted impossible_travel_flag")
     return flag

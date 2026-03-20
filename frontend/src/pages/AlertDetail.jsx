@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — Alert Detail Page
+ * INDRA â€” Alert Detail Page
  * Full investigation view: baseline, SHAP, timeline, MITRE, analyst actions.
  */
 
@@ -63,7 +63,7 @@ export default function AlertDetail() {
             <SeverityBadge severity={alert.severity} />
           </div>
           <p className="text-slate-400 text-sm mt-1">
-            User: {alert.user_id} · {new Date(alert.timestamp).toLocaleString()}
+            User: {alert.user_id} Â· {new Date(alert.timestamp).toLocaleString()}
           </p>
         </div>
         <div className="text-right">

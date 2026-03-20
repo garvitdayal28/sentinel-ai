@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Automated Playbook Actions (Phase 2)
+INDRA â€” Automated Playbook Actions (Phase 2)
 Opt-in automated response actions for CRITICAL severity alerts.
 """
 
@@ -11,7 +11,7 @@ logger = get_logger(__name__)
 def force_reauthentication(user_id: str) -> dict:
     """
     Invalidate current session tokens for the user.
-    Phase 2 — requires integration with identity provider API.
+    Phase 2 â€” requires integration with identity provider API.
     """
     # TODO: Implement via Active Directory / Firebase Auth API
     logger.info(f"[PLAYBOOK] Force re-authentication triggered for {user_id}")
@@ -21,7 +21,7 @@ def force_reauthentication(user_id: str) -> dict:
 def disable_account(user_id: str) -> dict:
     """
     Disable user account in Active Directory.
-    Phase 2 — requires AD integration.
+    Phase 2 â€” requires AD integration.
     """
     # TODO: Implement via Active Directory API
     logger.info(f"[PLAYBOOK] Account disable triggered for {user_id}")
@@ -31,7 +31,7 @@ def disable_account(user_id: str) -> dict:
 def notify_security_officer(user_id: str, alert_id: str, severity: str) -> dict:
     """
     Send email notification to security officer.
-    Phase 2 — requires SMTP / notification service.
+    Phase 2 â€” requires SMTP / notification service.
     """
     # TODO: Implement email notification
     logger.info(f"[PLAYBOOK] Security officer notified for alert {alert_id}")
@@ -47,7 +47,7 @@ def notify_security_officer(user_id: str, alert_id: str, severity: str) -> dict:
 def quarantine_endpoint(user_id: str, device_id: str = None) -> dict:
     """
     Quarantine endpoint from sensitive network segments.
-    Phase 2 — requires network management API.
+    Phase 2 â€” requires network management API.
     """
     # TODO: Implement via network management API
     logger.info(f"[PLAYBOOK] Endpoint quarantine triggered for {user_id}")

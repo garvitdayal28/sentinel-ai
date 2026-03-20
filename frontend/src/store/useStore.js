@@ -1,12 +1,12 @@
 /**
- * SENTINEL-AI — Zustand Global Store
+ * INDRA â€” Zustand Global Store
  * Manages alerts, active user, auth role, and UI state.
  */
 
 import { create } from 'zustand';
 
 const useStore = create((set, get) => ({
-  // ─── Auth State ─────────────────────────────────────────────────────
+  // â”€â”€â”€ Auth State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   user: null,
   authRole: null, // 'admin' | 'analyst' | 'readonly'
   isAuthenticated: false,
@@ -17,7 +17,7 @@ const useStore = create((set, get) => ({
   logout: () =>
     set({ user: null, authRole: null, isAuthenticated: false }),
 
-  // ─── Alerts State ───────────────────────────────────────────────────
+  // â”€â”€â”€ Alerts State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   alerts: [],
   alertsLoading: false,
   alertsFilter: {
@@ -35,7 +35,7 @@ const useStore = create((set, get) => ({
       alertsFilter: { ...state.alertsFilter, ...filter },
     })),
 
-  // ─── Active User (Investigation) ───────────────────────────────────
+  // â”€â”€â”€ Active User (Investigation) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   activeUserId: null,
   activeUserProfile: null,
 
@@ -44,7 +44,7 @@ const useStore = create((set, get) => ({
   clearActiveUser: () =>
     set({ activeUserId: null, activeUserProfile: null }),
 
-  // ─── UI State ───────────────────────────────────────────────────────
+  // â”€â”€â”€ UI State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   sidebarCollapsed: false,
   toggleSidebar: () =>
     set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),

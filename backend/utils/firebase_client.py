@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Firebase Client
+INDRA â€” Firebase Client
 Firestore read/write helper functions for alerts, users, events, and config.
 """
 
@@ -55,13 +55,13 @@ def is_initialized() -> bool:
     return _initialized
 
 
-# ─── Alerts ───────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Alerts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def write_alert(alert: dict) -> str:
     """Write an alert document to Firestore. Returns the alert ID."""
     db = _get_firestore()
     if db is None:
-        logger.warning("Firestore unavailable — alert not persisted")
+        logger.warning("Firestore unavailable â€” alert not persisted")
         return alert.get("alert_id", "")
 
     doc_ref = db.collection("alerts").document(alert.get("alert_id"))
@@ -104,7 +104,7 @@ def update_alert(alert_id: str, updates: dict) -> bool:
     return True
 
 
-# ─── Users ────────────────────────────────────────────────────────────────────
+# â”€â”€â”€ Users â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def write_user_profile(user_id: str, profile: dict) -> None:
     """Write or update a user profile in Firestore."""
@@ -137,7 +137,7 @@ def get_all_users(limit: int = 100) -> list:
     return [{"id": doc.id, **doc.to_dict()} for doc in query.stream()]
 
 
-# ─── Risk History ─────────────────────────────────────────────────────────────
+# â”€â”€â”€ Risk History â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def append_risk_score(user_id: str, date: str, score: float) -> None:
     """Append a risk score entry to a user's risk history subcollection."""
@@ -165,7 +165,7 @@ def get_risk_history(user_id: str, limit: int = 30) -> list:
     return [doc.to_dict() for doc in query.stream()]
 
 
-# ─── Organization Config ─────────────────────────────────────────────────────
+# â”€â”€â”€ Organization Config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def get_org_config(org_id: str = "default") -> dict:
     """Read organization configuration from Firestore."""

@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — LSTM Sequence Analyzer (Phase 2)
+INDRA â€” LSTM Sequence Analyzer (Phase 2)
 Models temporal ORDER of user events for sequence-level anomaly detection.
 Implement only after Autoencoder and XGBoost are stable.
 """
@@ -21,7 +21,7 @@ SEQUENCE_LENGTH = 50
 class SequenceAnomalyLSTM(nn.Module):
     """
     LSTM model for detecting anomalous event sequences.
-    Trained on normal action sequences → anomalous sequences yield high loss.
+    Trained on normal action sequences â†’ anomalous sequences yield high loss.
     """
 
     def __init__(self, vocab_size: int, embedding_dim: int = 16, hidden_dim: int = 32):
@@ -46,12 +46,12 @@ def train_lstm(
 ) -> SequenceAnomalyLSTM:
     """Train LSTM on normal user action sequences."""
     # TODO: Implement Phase 2
-    logger.info("LSTM training — Phase 2 placeholder")
+    logger.info("LSTM training â€” Phase 2 placeholder")
     pass
 
 
 def score_sequence(model: SequenceAnomalyLSTM, sequence: np.ndarray) -> float:
     """Score a single action sequence for anomaly probability."""
     # TODO: Implement Phase 2
-    logger.info("LSTM scoring — Phase 2 placeholder")
+    logger.info("LSTM scoring â€” Phase 2 placeholder")
     return 0.0

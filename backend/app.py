@@ -1,5 +1,5 @@
 """
-SENTINEL-AI — Flask Entry Point
+INDRA â€” Flask Entry Point
 Registers all blueprints, initializes Firebase, loads ML models on startup.
 """
 
@@ -12,7 +12,7 @@ import os
 load_dotenv()
 
 def create_app():
-    """Application factory — creates and configures the Flask app."""
+    """Application factory â€” creates and configures the Flask app."""
     app = Flask(__name__)
     app.config.from_object("config.Config")
 
@@ -24,9 +24,9 @@ def create_app():
     with app.app_context():
         db = _get_firestore()
         if is_initialized():
-            app.logger.info("✅ Firebase Firestore connected successfully")
+            app.logger.info("âœ… Firebase Firestore connected successfully")
         else:
-            app.logger.warning("⚠️ Firebase Firestore not connected — running in offline mode")
+            app.logger.warning("âš ï¸ Firebase Firestore not connected â€” running in offline mode")
 
     # Register blueprints
     from routes.ingest import ingest_bp
@@ -44,7 +44,7 @@ def create_app():
     def health():
         return {
             "status": "ok",
-            "service": "SENTINEL-AI",
+            "service": "INDRA",
             "firebase": is_initialized(),
             "project_id": os.getenv("FIREBASE_PROJECT_ID", "not-set"),
         }

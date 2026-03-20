@@ -1,5 +1,5 @@
 /**
- * SENTINEL-AI — UserEventLog
+ * INDRA â€” UserEventLog
  * Paginated table of recent user events.
  */
 
