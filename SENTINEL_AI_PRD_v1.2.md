@@ -1,10 +1,15 @@
 # SENTINEL-AI — Product Requirements Document
 **Security ENforcement and Threat Intelligence Network with Layered AI**
 
-Version: 1.0
+Version: 1.2
 Status: Active Development
 Target: Cybersecurity & Ethical Hacking Hackathon
 Primary Audience: Organizations of National Importance (ISRO, BARC, DRDO, Defence establishments)
+
+### Changelog
+- v1.0 — Initial PRD
+- v1.1 — Version fix and Phase 2 dependency notes
+- v1.2 — Added organization onboarding flow, API key system, CSV/JSON upload, mock organization portal, WebSocket-based real-time listener, and demo architecture
 
 ---
 
@@ -22,11 +27,15 @@ Primary Audience: Organizations of National Importance (ISRO, BARC, DRDO, Defenc
 10. Dashboard & Frontend
 11. Database Design
 12. Tech Stack & Project Folder Structure
-13. Feature Inventory
-14. Phased Build Plan
-15. Privacy & Compliance
-16. Non-Functional Requirements
-17. Assumptions & Constraints
+13. Organization Onboarding Flow
+14. Real-Time Data Integration — WebSocket Listener
+15. Mock Organization Portal
+16. Demo Architecture
+17. Feature Inventory
+18. Phased Build Plan
+19. Privacy & Compliance
+20. Non-Functional Requirements
+21. Assumptions & Constraints
 
 ---
 
@@ -94,21 +103,49 @@ Detection signals: impossible travel (login from two geographically distant loca
 
 ## 5. System Architecture
 
-The system is organized into five sequential layers. Data flows from ingestion through processing, detection, alerting, and back into retraining via analyst feedback.
+The system is organized into two separate deployable applications — the SENTINEL-AI platform and the Mock Organization Portal — connected via a WebSocket stream for real-time event delivery and HTTP for one-time operations.
+
+### 5.1 High-Level Deployment Architecture
 
 ```
-Layer 1 — Data Ingestion
-  Raw logs from login systems, file servers, network telemetry, physical access
+MOCK ORGANIZATION PORTAL          SENTINEL-AI PLATFORM
+(Simulates client organization)   (Your product)
+
+  React Frontend (port 3001)        React Frontend (port 3000)
+  Flask Backend  (port 4000)        Flask Backend  (port 5000)
+        |                                   |
+        |  WebSocket — persistent stream     |
+        |  ─────────────────────────────►   |
+        |                                   |
+        |  HTTP POST — CSV/JSON upload       |
+        |  ─────────────────────────────►   |
+        |                                   |
+        |  HTTP POST — org registration      |
+        |  ─────────────────────────────►   |
+        |                                   v
+        |                           Firebase Firestore
+        |                                   |
+        |                           Firestore real-time listener
+        |                                   |
+        |                           React Dashboard
+        |                           (alerts appear live)
+```
+
+### 5.2 SENTINEL-AI Internal Layer Architecture
+
+```
+Layer 1 — Organization Onboarding
+  Registration → API key generation → CSV/JSON upload → model training per org
 
 Layer 2 — Data Engineering Pipeline
-  Normalization → Feature Engineering → Baseline Building → Risk Signal Extraction
+  Normalization → Cleaning → Feature Engineering → Baseline Building → Risk Signals
 
 Layer 3 — AI Detection Engine
-  Tier 1 (Real-Time): Isolation Forest
-  Tier 2 (Deep Analysis): Autoencoder, DBSCAN, XGBoost, LSTM (Phase 2)
+  Tier 1 (Real-Time): Isolation Forest + One-Class SVM via WebSocket stream
+  Tier 2 (Deep Analysis): Autoencoder, DBSCAN, XGBoost every 5 minutes
 
 Layer 4 — Alert & Response Engine
-  Severity routing → SHAP explainability → Playbook engine → Dashboard delivery
+  Severity routing → SHAP explainability → Playbook engine → Firestore write
 
 Layer 5 — Feedback & Retraining Loop
   Analyst confirms/dismisses → labels dataset → retraining pipeline → updated model
@@ -529,6 +566,9 @@ For system administrators only (role-gated). Allows: setting risk thresholds per
 | Authentication | Firebase Auth | Role-based access (Admin / Analyst / Read-only) |
 | Model storage | joblib (.pkl files) | sklearn model and scaler persistence |
 | Synthetic data | Custom Python script | Demo data generation with planted anomalies |
+| flask-socketio | latest stable | WebSocket server on SENTINEL-AI Flask backend |
+| python-socketio | latest stable | WebSocket client on mock org Flask backend |
+| eventlet | latest stable | Async worker required by flask-socketio |
 
 ---
 
@@ -611,9 +651,335 @@ sentinel-ai/
     └── tailwind.config.js
 ```
 
+### Mock Organization Portal Folder Structure
+
+```
+mock-org-portal/
+├── backend/
+│   ├── app.py                  # Flask server, WebSocket client, APScheduler
+│   ├── employees.py            # Employee roster and normal behavior profiles
+│   ├── scenarios.py            # Event builders for all four anomaly scenarios
+│   ├── dispatcher.py           # WebSocket connection manager, send logic, HTTP fallback
+│   └── requirements.txt
+│
+└── frontend/
+    ├── src/
+    │   ├── App.jsx
+    │   ├── pages/
+    │   │   ├── EmployeeLogin.jsx    # Public-facing fake internal portal login
+    │   │   ├── OrgPortal.jsx        # Fake internal dashboard (canteen, leave, etc.)
+    │   │   └── AdminPanel.jsx       # Demo control room — hidden URL /sentinel-admin
+    │   └── services/
+    │       └── api.js               # Axios calls to mock org Flask backend (port 4000)
+    ├── package.json
+    └── tailwind.config.js
+```
+
 ---
 
-## 13. Feature Inventory
+## 13. Organization Onboarding Flow
+
+This section describes how a new client organization registers on SENTINEL-AI, generates credentials, and uploads their historical data before live monitoring begins. The entire flow is handled through the SENTINEL-AI React frontend and Flask backend without any manual setup required from the SENTINEL-AI team.
+
+### 13.1 Landing Page
+
+The SENTINEL-AI landing page is a public-facing marketing page that explains the product's value proposition to potential client organizations. It describes the threat detection capabilities, the on-premises deployment model, and compliance with Indian security regulations. It contains a prominent call-to-action button that takes the visitor to the registration page. The landing page does not require authentication.
+
+### 13.2 Organization Registration
+
+The registration page collects the following information from the new organization's administrator:
+
+- Organization name and type (dropdown: Research Lab / Defence / Government / Corporate)
+- Administrator email address and password (used for Firebase Auth account creation)
+- Approximate number of employees (used to set initial model parameters)
+- Primary data sources available (checkboxes: Active Directory / File Server / Email Gateway / Physical Access / SIEM)
+- Deployment region and primary operating city (used for geolocation baseline)
+
+On submission, the Flask backend creates an organization record in Firestore, creates a Firebase Auth account for the administrator, and immediately generates an API key. The organization record stores the API key as a SHA-256 hash — the raw key is shown only once on the next screen and never stored in plain text.
+
+### 13.3 API Key Generation and Display
+
+Immediately after registration, the setup wizard shows the generated API key exactly once. The interface clearly communicates that this key will not be shown again and must be saved immediately. A copy-to-clipboard button is provided. The key format follows the pattern `sk_live_` followed by 48 random hexadecimal characters.
+
+This API key serves as the authentication credential for all subsequent communication from the organization's systems (or the mock portal during the demo) to SENTINEL-AI's ingest endpoint. Every incoming WebSocket message and HTTP upload is validated against this key before processing.
+
+### 13.4 Historical Data Upload (CSV / JSON)
+
+The second step of the setup wizard presents a file upload interface. The organization's IT administrator exports 30 to 90 days of historical activity logs from their existing systems and uploads them here as a single CSV or JSON file.
+
+The upload handler in Flask performs the following actions in sequence:
+
+- Validate the file format and check for required columns
+- Run the full data cleaning pipeline on the uploaded file
+- Run the feature engineering pipeline to construct model-ready features
+- Build per-user behavioral baselines from the historical data
+- Train an Isolation Forest model scoped to this organization's data
+- Train an Autoencoder model scoped to this organization's data
+- Save all trained models under a folder named with the organization's ID
+- Save all user baseline profiles to Firestore under this organization's namespace
+- Update the organization's Firestore record to status: active
+
+The frontend shows a progress indicator while processing occurs and displays a summary on completion: number of events processed, number of unique users profiled, date range covered, and a confirmation that real-time monitoring is now active.
+
+Each organization's models are completely isolated from other organizations. There is no shared model or shared baseline data between organizations.
+
+### 13.5 Threshold Configuration
+
+After upload, the administrator is given the option to configure risk thresholds or accept the defaults. Configurable values include the score boundary between Low and Medium severity, the score boundary between Medium and Critical severity, working hours definition (start and end time used to flag off-hours access), and whether automated playbook actions are enabled. These settings are stored in Firestore under the organization's config document and can be changed at any time from the Admin Configuration panel.
+
+### 13.6 Integration Instructions Screen
+
+The final step of the setup wizard displays integration instructions. This screen shows the WebSocket endpoint URL, the required authentication header format with the organization's API key, and the expected JSON event payload schema. For the demo, this is where the mock org portal administrator copies the API key into the control panel to connect the two systems.
+
+---
+
+## 14. Real-Time Data Integration — WebSocket Listener
+
+### 14.1 Why WebSocket Over Webhook
+
+WebSocket is chosen over webhook (HTTP POST per event) for the real-time event stream for the following reasons:
+
+The mock organization generates events continuously every few seconds during the demo. With webhooks, each event requires a full HTTP request lifecycle — TCP handshake, headers, body, response, teardown. At three events per second, this creates unnecessary overhead. With WebSocket, a single persistent TCP connection is established once and all subsequent events flow through it with minimal overhead.
+
+WebSocket also provides lower latency per event since there is no connection setup cost after the initial handshake. This makes the dashboard feel more responsive during the demo — events appear faster.
+
+One-time operations — registration, CSV upload, API key validation — remain as standard HTTP POST requests. WebSocket is only used for the continuous event stream. This is the correct division: persistent connection for streams, HTTP for discrete operations.
+
+### 14.2 WebSocket Server (SENTINEL-AI Flask Backend)
+
+The Flask backend runs a WebSocket server using the `flask-socketio` library alongside the standard HTTP routes. The WebSocket server listens for incoming connections from authorized client organizations.
+
+When a WebSocket connection is established, the client must immediately send an authentication message containing the organization's API key. The server validates this key against the Firestore hash. If validation fails, the connection is closed. If validation succeeds, the server registers the connection with the organization's ID and begins accepting event messages.
+
+Each incoming event message is processed through the same pipeline as a webhook would be: data cleaning on the single event, feature engineering, risk signal extraction, and Tier 1 scoring via Isolation Forest. If the event is flagged, it is written to Firestore and the React dashboard updates.
+
+The server handles connection drops gracefully. If a client disconnects, the server logs the disconnection but does not raise an alert — the client is expected to reconnect automatically.
+
+### 14.3 WebSocket Client (Mock Org Flask Backend)
+
+The mock organization's Flask backend acts as a WebSocket client. When the administrator clicks "Start Streaming" in the control panel, the mock org backend establishes a WebSocket connection to SENTINEL-AI's Flask server using the `python-socketio` library.
+
+The client sends an authentication message with the API key immediately on connection. Once authenticated, it begins sending event messages at the configured interval (default 3 seconds). Each event is a JSON object matching SENTINEL-AI's expected event schema.
+
+The client implements automatic reconnection logic. If the connection drops for any reason — SENTINEL-AI server restart, network interruption — the client waits 3 seconds and attempts to reconnect. This ensures the demo is not broken by accidental restarts.
+
+When a scenario is triggered from the control panel, the next scheduled event includes the scenario's event data instead of (or in addition to) the normal random event.
+
+### 14.4 Event Schema Over WebSocket
+
+Every event sent from the mock org to SENTINEL-AI over WebSocket follows this schema:
+
+| Field | Type | Description |
+|---|---|---|
+| event_id | string (UUID) | Unique identifier for deduplication |
+| user_id | string | Employee identifier |
+| user_name | string | Display name |
+| department | string | Employee's department |
+| clearance_level | integer (1-3) | Employee's security clearance |
+| timestamp | ISO 8601 string | Event time in UTC |
+| event_type | string | login / file_access / db_query / network / physical |
+| resource_id | string | System or file accessed |
+| resource_clearance | integer (1-3) | Clearance required for this resource |
+| data_volume | integer | Bytes transferred |
+| ip_address | string | Source IP address |
+| device_id | string | Device identifier |
+| hour_of_day | integer (0-23) | Local hour of event |
+| geolocation | string | City and country |
+| resignation_notice | boolean | Whether employee has active resignation |
+
+### 14.5 Connection Lifecycle
+
+```
+Mock Org starts streaming
+      |
+      v
+WebSocket connect to SENTINEL-AI:5000
+      |
+      v
+Send auth message: { api_key: "sk_live_..." }
+      |
+      v
+SENTINEL-AI validates key against Firestore hash
+      |
+   Valid?
+   |       |
+  Yes      No → close connection
+   |
+   v
+Connection registered for org_id
+      |
+      v
+Mock Org sends event every 3 seconds
+      |
+      v
+SENTINEL-AI processes event through Tier 1 pipeline
+      |
+   Anomalous?
+   |          |
+  Yes         No → store event, update rolling stats
+   |
+   v
+Write alert to Firestore
+      |
+      v
+React dashboard Firestore listener fires
+      |
+      v
+Alert appears on dashboard (within 1-2 seconds of original event)
+```
+
+### 14.6 Libraries
+
+| Library | Side | Purpose |
+|---|---|---|
+| flask-socketio | SENTINEL-AI backend | WebSocket server alongside Flask HTTP |
+| python-socketio | Mock org backend | WebSocket client with auto-reconnect |
+| eventlet | SENTINEL-AI backend | Async worker required by flask-socketio |
+
+---
+
+## 15. Mock Organization Portal
+
+The mock organization portal is a standalone application that simulates a real client organization's internal systems. It serves two purposes: it makes the demo visually convincing by showing a real-looking internal portal, and it gives the presenter precise control over what events are sent to SENTINEL-AI during the demonstration.
+
+### 15.1 Purpose and Scope
+
+The mock portal is not part of the SENTINEL-AI product. It is a demo tool only. In a real deployment, the client organization's actual internal systems (Active Directory, file servers, SIEM) would be connected via Filebeat agents or SIEM webhooks. The mock portal simulates this connection in a controlled way for the hackathon presentation.
+
+### 15.2 Employee Roster
+
+The mock portal comes pre-loaded with 8 fictional employees spanning multiple departments and clearance levels. Each employee has a defined normal behavior profile: typical working hours, typical systems they access, and typical data volumes. This roster is used both to generate realistic background activity and to serve as the subjects of the four planted anomaly scenarios.
+
+Employees span the following departments: Research (clearance 3), IT (clearance 2), HR (clearance 1), Admin (clearance 1), Security (clearance 2), and Finance (clearance 1). The clearance level difference between departments is what makes clearance violation scenarios detectable.
+
+### 15.3 Public-Facing Portal (Employee Login Page)
+
+The public face of the mock portal is designed to look like a real internal government organization system. It uses the visual language of official internal portals — dark navy background, organization logo placeholder, employee ID field instead of username, restricted access disclaimer, and a footer crediting SENTINEL-AI as the security layer. Any judge who sees this screen will immediately understand it represents a client organization's existing infrastructure.
+
+Clicking login navigates to a generic internal dashboard page with a few fake widgets showing canteen menu, leave balance, and announcements. This page exists purely for visual credibility and does not connect to any real functionality.
+
+### 15.4 Admin Control Panel
+
+The admin control panel is accessible at a separate URL (`/sentinel-admin`) that is not linked from the public portal. This is the presenter's control room during the demo. It contains the following controls:
+
+**Connection configuration** — a text field to paste the API key obtained from SENTINEL-AI during registration, and a connect button that sends the key to the mock org backend and establishes the WebSocket connection to SENTINEL-AI.
+
+**Connection status indicator** — shows whether the WebSocket connection to SENTINEL-AI is currently active, with a green connected / red disconnected badge that updates in real time.
+
+**Auto-stream toggle** — a start/stop button that begins or halts the automatic background event generation. When active, the mock org backend sends one realistic normal employee event every 3 seconds through the WebSocket connection. A pulsing indicator shows that streaming is live.
+
+**Scenario control cards** — one card per anomaly scenario. Each card shows the scenario name, a plain-English description of what it simulates, and two buttons: "Fire once" (sends one anomalous event immediately) and "Continuous" (adds the scenario to the auto-stream so it fires alongside every normal event until stopped).
+
+**Live event log** — a scrolling log panel at the bottom showing the last 20 events sent, with timestamps and a brief description of each. This lets the presenter confirm events are flowing during the demo.
+
+### 15.5 The Four Anomaly Scenarios
+
+**Scenario 1 — Bulk Downloader**
+Simulates Dr. Rajesh Kumar (Research, clearance 3) who has submitted a resignation notice and is downloading large volumes of classified research files at 2am. Each fired event carries a high data volume, a 2am timestamp, the classified_research resource, and the resignation_notice flag set to true. This scenario maps to MITRE ATT&CK T1005 and should trigger a CRITICAL alert within two to three events.
+
+**Scenario 2 — Impossible Travel**
+Simulates Vikram Singh (IT, clearance 2) whose account logs in from Moscow, Russia, immediately after a normal login from New Delhi. The event carries a foreign IP address, an unknown device ID, and a geolocation of Moscow. SENTINEL-AI's impossible travel detector computes the distance between the previous and current login locations and flags it as physically impossible. This scenario maps to MITRE ATT&CK T1078 and fires as a single event.
+
+**Scenario 3 — Clearance Violation**
+Simulates Priya Sharma (HR, clearance 1) repeatedly querying satellite_data, a resource that requires clearance level 3. Each event carries a resource_clearance value of 3 against the user's clearance_level of 1. The clearance mismatch flag fires immediately and escalates any alert to CRITICAL regardless of the overall risk score. This maps to MITRE ATT&CK T1078.002.
+
+**Scenario 4 — Slow Escalator**
+Simulates Suresh Nair (Admin, clearance 1) gradually accessing increasingly sensitive systems over multiple events — starting from normal admin systems and progressing toward classified research systems. Each successive event accesses a more sensitive resource. This scenario is designed to show that SENTINEL-AI catches gradual escalation that rule-based systems miss, because no single event is obviously anomalous. The Autoencoder and DBSCAN models are the primary detectors for this pattern.
+
+### 15.6 Mock Portal Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend framework | React JS |
+| Styling | Tailwind CSS |
+| Icons | Lucide React |
+| Animations | Framer Motion |
+| Backend framework | Flask |
+| CORS | Flask-CORS |
+| WebSocket client | python-socketio |
+| Fake data generation | Faker (en_IN locale) |
+| Scheduling | APScheduler |
+| HTTP requests | requests library |
+
+### 15.7 Folder Structure
+
+```
+mock-org-portal/
+├── backend/
+│   ├── app.py                  # Flask server, WebSocket client, scenario logic
+│   ├── employees.py            # Employee roster and normal behavior profiles
+│   ├── scenarios.py            # Event builders for all four anomaly scenarios
+│   ├── dispatcher.py           # WebSocket connection manager and send logic
+│   └── requirements.txt
+│
+└── frontend/
+    ├── src/
+    │   ├── pages/
+    │   │   ├── EmployeeLogin.jsx   # Public-facing fake internal portal login
+    │   │   ├── OrgPortal.jsx       # Fake internal dashboard (canteen, leave, etc.)
+    │   │   └── AdminPanel.jsx      # Demo control room (hidden URL)
+    │   └── services/
+    │       └── api.js              # Axios calls to mock org Flask backend
+    └── package.json
+```
+
+---
+
+## 16. Demo Architecture
+
+This section describes the exact setup and sequence for running the live demonstration during the hackathon presentation.
+
+### 16.1 What Runs on the Demo Laptop
+
+Four processes run simultaneously on the presenter's laptop:
+
+| Process | Command | Port |
+|---|---|---|
+| SENTINEL-AI Flask backend | python app.py | 5000 |
+| SENTINEL-AI React frontend | npm run dev | 3000 |
+| Mock org Flask backend | python app.py | 4000 |
+| Mock org React frontend | npm run dev | 3001 |
+
+All four must be running before the presentation begins. The presenter opens two browser tabs: `localhost:3000` for the SENTINEL-AI dashboard (shown to judges) and `localhost:3001/sentinel-admin` for the control panel (kept on a second screen or phone).
+
+### 16.2 Pre-Demo Setup Steps
+
+Before judges arrive, the presenter completes the following steps:
+
+Register the mock organization on SENTINEL-AI using the registration form. Copy the generated API key. Paste the API key into the mock org admin panel and click Connect. Confirm the connection status shows green. Upload the pre-generated synthetic CSV file through the SENTINEL-AI setup wizard. Wait for the processing confirmation showing users profiled and models trained. Start the auto-stream from the admin panel. Confirm events are appearing in the event log. Verify the SENTINEL-AI dashboard shows incoming events without alerts (all normal traffic).
+
+### 16.3 Presentation Narrative and Flow
+
+**Step 1 — Show the client organization (2 minutes)**
+Open `localhost:3001`. Show the DRDO internal portal login screen. Explain that this represents an organization's existing internal system — their employees log in here, access files, query databases. Show the admin panel briefly and explain it's how you simulate the live data feed.
+
+**Step 2 — Show SENTINEL-AI registration (2 minutes)**
+Open `localhost:3000`. Walk through the registration form and setup wizard. Show the API key being generated. Explain the CSV upload and point out the user profiling summary. Explain that models have been trained on this organization's historical data.
+
+**Step 3 — Show normal operations (1 minute)**
+Return to the SENTINEL-AI dashboard. Show the overview screen with events flowing in and no alerts. Explain that the system is watching all activity and establishing what normal looks like for each employee.
+
+**Step 4 — Trigger the first threat (2 minutes)**
+On the admin panel, fire the Clearance Violation scenario once. Switch immediately to the SENTINEL-AI dashboard. Within seconds, a CRITICAL alert appears. Click into the alert detail. Show the MITRE ATT&CK tag, the SHAP explanation listing which features caused the alert, and the user's baseline card showing their normal behavior.
+
+**Step 5 — Escalate with bulk download (2 minutes)**
+Enable the Bulk Downloader scenario as continuous. Show additional alerts appearing with escalating risk scores. Show the user profile screen for Dr. Rajesh Kumar with his risk timeline spiking.
+
+**Step 6 — Show analyst workflow (1 minute)**
+Confirm one alert as a SOC analyst. Show the status change to Confirmed. Explain that this confirmation becomes a labeled training example for the XGBoost retraining pipeline.
+
+**Step 7 — Show the impossible travel event (1 minute)**
+Fire the Impossible Travel scenario once. Show the alert appearing with the geolocation evidence in the explanation panel.
+
+Total presentation time: approximately 11 minutes leaving time for questions.
+
+### 16.4 Fallback Plan
+
+If the WebSocket connection fails during the demo, the mock org backend falls back to HTTP POST requests to the SENTINEL-AI `/api/ingest` endpoint. This fallback is configured in the dispatcher and activates automatically if the WebSocket connection cannot be established within 5 seconds. The demo proceeds identically — the only difference is slightly higher latency per event.
+
+---
+
+## 17. Feature Inventory
 
 ### Core Features (Phase 1 — MVP)
 
@@ -647,29 +1013,70 @@ sentinel-ai/
 | LSTM sequence analyzer | Temporal event sequence anomaly detection | P3 |
 | Model retraining pipeline | Automated periodic retraining on feedback-labeled data | P3 |
 
+### Onboarding & Integration Features
+
+| Feature | Description | Priority |
+|---|---|---|
+| Organization registration | Multi-field signup form creating org record and Firebase Auth account | P0 |
+| API key generation | Secure one-time key shown on registration, stored as SHA-256 hash | P0 |
+| CSV / JSON upload | Historical log file ingestion that triggers full pipeline and model training | P0 |
+| Per-org model isolation | Separate trained model files scoped to each organization's ID | P0 |
+| Threshold configuration | Admin-configurable severity boundaries and working hours definition | P1 |
+| Integration instructions screen | Setup wizard final step showing WebSocket endpoint and payload schema | P0 |
+| WebSocket event stream | Persistent connection replacing per-event HTTP overhead for real-time data | P0 |
+| WebSocket authentication | API key validated on connection before any events are accepted | P0 |
+| Auto-reconnect on drop | Mock org client retries WebSocket connection after 3-second wait | P1 |
+| HTTP fallback | Mock org falls back to HTTP POST if WebSocket cannot connect within 5 seconds | P1 |
+
+### Mock Organization Portal Features
+
+| Feature | Description | Priority |
+|---|---|---|
+| Employee login page | Public-facing fake internal portal styled as DRDO/ISRO internal system | P0 |
+| Internal org dashboard | Generic fake internal page (canteen, leave, announcements) for visual credibility | P1 |
+| Admin control panel | Hidden URL with all demo controls — streaming toggle, scenario buttons, event log | P0 |
+| API key input and connect | Field to paste SENTINEL-AI key and establish WebSocket connection | P0 |
+| Auto-stream toggle | Start/stop continuous background event generation every 3 seconds | P0 |
+| Fire once button | Immediately send one anomalous event for a specific scenario | P0 |
+| Continuous scenario toggle | Add a scenario to the auto-stream loop until manually stopped | P0 |
+| Live event log | Scrolling panel showing last 20 events sent with timestamps | P0 |
+| Bulk downloader scenario | EMP001 downloads classified files at 2am with resignation flag | P0 |
+| Impossible travel scenario | EMP003 logs in from Moscow after Delhi login | P0 |
+| Clearance violation scenario | EMP002 (HR clearance 1) queries resources requiring clearance 3 | P0 |
+| Slow escalator scenario | EMP005 progressively accesses more sensitive systems over events | P0 |
+
 ---
 
-## 14. Phased Build Plan
+## 18. Phased Build Plan
 
 ### Phase 1 — MVP (build first, demo-ready)
 
 **Goal:** A working end-to-end system that can ingest synthetic logs, detect anomalies in real time, and display live alerts on a clean dashboard.
 
 **Day 1 deliverables:**
-- `data_generator.py` — Generates 500+ log events for ~50 fake employees across departments. Plants 3–4 clear anomaly scenarios: a bulk downloader, an impossible travel event, a clearance mismatch, and a resignation+exfiltration arc.
-- `isolation_forest.py` — Trains Isolation Forest on normal baseline features, saves model with joblib.
-- Flask app with 4 routes: `/api/ingest`, `/api/analyze`, `/api/alerts`, `/api/user/<id>`
-- Firebase setup: alerts collection, user profiles, real-time listener
-- React dashboard: Alert feed screen + one risk chart
+
+SENTINEL-AI core:
+- `data_generator.py` — Generates 500+ log events for 8 fake employees. Plants all four anomaly scenarios in the historical data so model training captures their patterns.
+- `isolation_forest.py` — Trains Isolation Forest on generated baseline features, saves model with joblib scoped to the demo org ID.
+- Flask app with core routes: `/api/ingest` (WebSocket handler), `/api/org/register`, `/api/upload/past-records`, `/api/alerts`, `/api/user/<id>`
+- WebSocket server setup using flask-socketio and eventlet
+- Firebase setup: organizations collection, alerts collection, users collection, real-time listener
+- React dashboard: registration wizard (3 steps) + alert feed screen + one risk chart
+
+Mock org portal:
+- Flask backend with WebSocket client, all four scenario event builders, and the stream toggle endpoint
+- React admin control panel with connection status, stream toggle, four scenario cards, and event log
+- React employee login page styled as DRDO internal system
 
 **Day 2 additions:**
-- Alert detail screen
-- User profile screen with timeline chart
-- Severity badges and filtering on alert feed
-- Severity routing logic in Flask
-- Demo script: walk through planted anomaly scenarios live
+- Alert detail screen with evidence panel
+- User profile screen with 30-day risk timeline chart
+- Severity badges, filtering, and MITRE ATT&CK tags on alert feed
+- Severity routing with clearance mismatch escalation logic in Flask
+- Org portal page (fake internal dashboard for visual credibility)
+- Full demo run-through and timing practice
 
-**Acceptance criteria for Phase 1:** A judge can watch synthetic log events being analyzed, see an anomalous event trigger an alert that appears live on the dashboard, click into the alert detail, and see the evidence.
+**Acceptance criteria for Phase 1:** The presenter registers the mock org on SENTINEL-AI, uploads the CSV, pastes the API key into the mock org control panel, starts streaming, triggers the clearance violation scenario, and watches a CRITICAL alert appear on the SENTINEL-AI dashboard within 5 seconds — all in front of a judge.
 
 ---
 
@@ -686,7 +1093,7 @@ sentinel-ai/
 
 ---
 
-## 15. Privacy & Compliance
+## 19. Privacy & Compliance
 
 ### Data Minimization
 Communication content is never stored, transmitted, or analyzed. Only metadata (frequency, volume, recipient count, external domain flag) is used. This is a hard architectural constraint, not a configuration option.
@@ -711,7 +1118,7 @@ Raw log data: retained for 90 days (configurable). Processed events and risk sco
 
 ---
 
-## 16. Non-Functional Requirements
+## 20. Non-Functional Requirements
 
 | Requirement | Target | Notes |
 |---|---|---|
@@ -719,13 +1126,16 @@ Raw log data: retained for 90 days (configurable). Processed events and risk sco
 | Tier 2 analysis cycle | Every 5 minutes | Configurable via Flask-APScheduler |
 | Dashboard load time | < 2 seconds | Firestore reads are cached client-side |
 | Alert delivery latency | < 5 seconds from event to dashboard | Firestore real-time listener |
+| WebSocket event delivery | < 100ms from mock org to SENTINEL-AI ingest | Single persistent TCP connection |
+| WebSocket reconnection | < 5 seconds after drop | Auto-reconnect logic in mock org client |
+| Onboarding pipeline | < 30 seconds for CSV processing and model training | For demo-sized datasets of ~500 events |
 | False positive rate | < 15% (hackathon target) | Measured against synthetic labeled data |
 | Model accuracy | > 85% recall on planted anomalies | Measured against data_generator ground truth |
 | Concurrent users | 10 (hackathon demo scope) | Not a production scaling requirement |
 
 ---
 
-## 17. Assumptions & Constraints
+## 21. Assumptions & Constraints
 
 ### Assumptions
 - The system will be demonstrated using synthetic data generated by `data_generator.py`. Real organizational log data is not available or necessary for the hackathon.
@@ -738,6 +1148,9 @@ Raw log data: retained for 90 days (configurable). Processed events and risk sco
 - Communication content is never ingested. Only metadata.
 - LSTM implementation is deferred to Phase 2 and only attempted if Phase 1 and core Phase 2 features are stable.
 - The system does not integrate with real Active Directory, EDR, or physical access systems for the hackathon. All data comes from the synthetic generator or CSV uploads.
+- The mock organization portal is a demo tool only and is not part of the SENTINEL-AI product. In production, real organizations connect via Filebeat agents or SIEM webhooks.
+- All four processes (two Flask backends, two React frontends) must run simultaneously on the demo laptop. Ensure ports 3000, 3001, 4000, and 5000 are all free before the presentation.
+- The WebSocket fallback to HTTP POST is the safety net for demo reliability. Test both paths before the presentation.
 
 ---
 
