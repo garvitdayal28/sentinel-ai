@@ -1,54 +1,36 @@
 @import "tailwindcss";
 
-/* ─── SENTINEL-AI Design System ─────────────────────────────────────────── */
+/* ─── SENTINEL-AI Design Tokens (Tailwind v4 Theme) ─────────────────────── */
 
-:root {
-  /* Brand Colors */
+@theme {
   --color-primary: #6366f1;
   --color-primary-dark: #4f46e5;
   --color-primary-light: #818cf8;
-
-  /* Risk Severity Colors */
   --color-risk-low: #22c55e;
   --color-risk-medium: #f59e0b;
   --color-risk-critical: #ef4444;
-
-  /* Neutral Palette */
   --color-bg-primary: #0f172a;
   --color-bg-secondary: #1e293b;
   --color-bg-card: #1e293b;
   --color-bg-elevated: #334155;
-  --color-border: #334155;
+  --color-border-custom: #334155;
   --color-text-primary: #f8fafc;
   --color-text-secondary: #94a3b8;
   --color-text-muted: #64748b;
-
-  /* Typography */
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-/* ─── Base Styles ───────────────────────────────────────────────────────── */
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* ─── Base Overrides (after Tailwind preflight) ─────────────────────────── */
 
 body {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-family-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  min-height: 100vh;
 }
 
-#root {
-  min-height: 100vh;
-}
-
-/* ─── Scrollbar Styling ─────────────────────────────────────────────────── */
+/* ─── Scrollbar ─────────────────────────────────────────────────────────── */
 
 ::-webkit-scrollbar {
   width: 6px;
