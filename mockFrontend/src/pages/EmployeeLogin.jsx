@@ -1,8 +1,42 @@
-import React from 'react';
-import { Shield } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Shield, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { getEmployees } from '../services/api';
 
 const EmployeeLogin = () => {
+    const navigate = useNavigate();
+    const [employees, setEmployees] = useState([]);
+    const [selectedUserId, setSelectedUserId] = useState('');
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchEmployees = async () => {
+            try {
+                const res = await getEmployees();
+                setEmployees(res.data);
+                if (res.data.length > 0) setSelectedUserId(res.data[0].user_id);
+            } catch (err) {
+                console.error("Failed to fetch employees", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchEmployees();
+    }, []);
+
+    const handleLogin = (e) => {
+        e.preventDefault();
+        const emp = employees.find(u => u.user_id === selectedUserId);
+        if (emp) {
+            localStorage.setItem('mock_user_id', emp.user_id);
+            localStorage.setItem('mock_user_email', emp.user_name.toLowerCase().replace(' ', '.') + '@organization.gov');
+            localStorage.setItem('mock_user_name', emp.user_name);
+            localStorage.setItem('mock_user_dept', emp.department);
+            localStorage.setItem('mock_user_clearance', emp.clearance_level);
+            navigate('/portal');
+        }
+    };
+
     return (
         <div className="min-h-screen bg-[#0f172a] flex items-center justify-center p-4">
             <div className="max-w-md w-full relative">
@@ -21,40 +55,45 @@ const EmployeeLogin = () => {
 
                 <div className="bg-[#1e293b] border border-[#334155] rounded-xl shadow-xl overflow-hidden relative z-10">
                     <div className="p-8">
-                        <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); alert("Simulated login."); }}>
+                        <form className="space-y-6" onSubmit={handleLogin}>
                             <div>
-                                <label className="block text-sm font-medium text-slate-300 mb-2">Employee Email</label>
-                                <input 
-                                    type="email" 
-                                    placeholder="name@organization.com"
-                                    className="w-full bg-[#0f172a] border border-[#334155] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
-                                    required
-                                />
+                                <label className="block text-sm font-medium text-slate-300 mb-2">Select Employee Identity</label>
+                                {loading ? (
+                                    <div className="text-slate-500 text-sm py-3 text-center">Loading roster...</div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        <select 
+                                            value={selectedUserId}
+                                            onChange={(e) => setSelectedUserId(e.target.value)}
+                                            className="w-full bg-[#0f172a] border border-[#334155] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                                        >
+                                            {employees.map(emp => (
+                                                <option key={emp.user_id} value={emp.user_id}>
+                                                    {emp.user_name} ({emp.department})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
                             </div>
+                            
                             <div>
-                                <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                                <label className="block text-sm font-medium text-slate-300 mb-2">Password (Any for Simulation)</label>
                                 <input 
                                     type="password" 
                                     placeholder="••••••••"
+                                    defaultValue="password123"
                                     className="w-full bg-[#0f172a] border border-[#334155] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
                                     required
                                 />
                             </div>
 
-                            <div className="flex items-center justify-between text-sm">
-                                <label className="flex items-center text-slate-400 hover:text-white cursor-pointer transition-colors">
-                                    <input type="checkbox" className="mr-2 rounded border-[#334155] bg-[#0f172a] cursor-pointer" />
-                                    Remember me
-                                </label>
-                                <a href="#" className="text-indigo-400 hover:text-indigo-300 transition-colors">Forgot password?</a>
-                            </div>
-
-                            <Link 
-                                to="/portal"
+                            <button 
+                                type="submit"
                                 className="block w-full text-center bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200"
                             >
                                 Sign In
-                            </Link>
+                            </button>
                         </form>
                     </div>
 
