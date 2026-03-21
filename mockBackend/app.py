@@ -2,56 +2,58 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_apscheduler import APScheduler
 from scenarios import EventGenerator
-from dispatcher import EventDispatcher
+from dispatcher import dispatcher
 from employees import EMPLOYEES, update_resignation_notice
 import random
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
 
 app = Flask(__name__)
 CORS(app)
 scheduler = APScheduler()
 
-# Initialize dispatcher pointing to port 5000 (INDRA backend)
-indra_url = os.getenv("INDRA_BACKEND_URL", "http://localhost:5000")
-dispatcher = EventDispatcher(indra_url)
-
-# In-memory session state
 streaming_active = False
-current_interval = 3 # seconds
-active_scenarios = [] # List of scenarios to fire on next ticks
+current_interval = 3
+active_scenarios = [] 
+continuous_scenarios = {}
+recent_events = []
 
 def stream_tick():
     if not streaming_active:
         return
         
-    global active_scenarios
+    global active_scenarios, recent_events
     
-    # Check if a scenario is queued
+    event = None
+    
+    # Process queued single-fire first
     if active_scenarios:
         scenario_type, user_id = active_scenarios.pop(0)
-        # Find user
         user = next((u for u in EMPLOYEES if u["user_id"] == user_id), None)
         if user:
-            if scenario_type == "malicious":
-                event = EventGenerator.scenario_malicious_insider(user)
-            elif scenario_type == "negligent":
-                event = EventGenerator.scenario_negligent_insider(user)
-            elif scenario_type == "compromised":
-                event = EventGenerator.scenario_compromised_insider(user)
-            else:
-                event = EventGenerator.generate_normal_event(user)
-        else:
-            event = EventGenerator.generate_normal_event()
-    else:
-        # Just random normal activity
+            event = generate_by_type(scenario_type, user)
+    # Then continuous if no single fire
+    elif continuous_scenarios:
+        # Just pick one active continuous scenario
+        user_id, scenario_type = list(continuous_scenarios.items())[0] 
+        user = next((u for u in EMPLOYEES if u["user_id"] == user_id), None)
+        if user:
+            event = generate_by_type(scenario_type, user)
+            
+    # Default to normal
+    if not event:
         event = EventGenerator.generate_normal_event()
         
-    # Send via dispatcher (WebSocket or fallback HTTP)
     dispatcher.send_event(event)
-    print(f"Sent event: {event['event_type']} for {event['user_name']}")
+    
+    recent_events.insert(0, event)
+    if len(recent_events) > 20:
+        recent_events.pop()
+
+def generate_by_type(scenario_type, user):
+    if scenario_type == "malicious": return EventGenerator.scenario_malicious_insider(user)
+    elif scenario_type == "negligent": return EventGenerator.scenario_negligent_insider(user)
+    elif scenario_type == "compromised": return EventGenerator.scenario_compromised_insider(user)
+    elif scenario_type == "slow_escalator": return EventGenerator.scenario_slow_escalator(user)
+    return EventGenerator.generate_normal_event(user)
 
 @app.route('/api/status', methods=['GET'])
 def get_status():
@@ -59,30 +61,54 @@ def get_status():
         "streaming_active": streaming_active,
         "interval": current_interval,
         "is_connected_to_indra": dispatcher.is_connected,
-        "employees_count": len(EMPLOYEES)
+        "employees_count": len(EMPLOYEES),
+        "api_key": dispatcher.api_key,
+        "indra_url": dispatcher.indra_url,
+        "continuous_scenarios": continuous_scenarios
     })
 
 @app.route('/api/streaming/toggle', methods=['POST'])
 def toggle_streaming():
     global streaming_active
-    data = request.json
-    streaming_active = data.get("active", not streaming_active)
-    
+    streaming_active = request.json.get("active", not streaming_active)
     if streaming_active and not dispatcher.is_connected:
         dispatcher.connect()
-        
     return jsonify({"streaming_active": streaming_active})
+
+@app.route('/api/settings', methods=['POST'])
+def update_settings():
+    data = request.json
+    dispatcher.update_settings(data.get('indra_url'), data.get('api_key'))
+    return jsonify({"success": True})
 
 @app.route('/api/scenarios/trigger', methods=['POST'])
 def trigger_scenario():
     data = request.json
     scenario_type = data.get("type", "malicious")
     user_id = data.get("user_id")
+    mode = data.get("mode", "once") # 'once' or 'continuous'
     
-    global active_scenarios
-    active_scenarios.append((scenario_type, user_id))
-    
-    return jsonify({"status": "queued", "scenario": scenario_type, "user_id": user_id})
+    global active_scenarios, continuous_scenarios
+    if mode == "once":
+        active_scenarios.append((scenario_type, user_id))
+        # Clear it from continuous if it was there
+        if user_id in continuous_scenarios: 
+            del continuous_scenarios[user_id]
+    else:
+        continuous_scenarios[user_id] = scenario_type
+        
+    return jsonify({"status": "queued", "mode": mode})
+
+@app.route('/api/scenarios/stop_continuous', methods=['POST'])
+def stop_continuous():
+    user_id = request.json.get("user_id")
+    if user_id in continuous_scenarios:
+        del continuous_scenarios[user_id]
+    return jsonify({"success": True})
+
+@app.route('/api/events/log', methods=['GET'])
+def get_event_log():
+    return jsonify(recent_events)
 
 @app.route('/api/employees', methods=['GET'])
 def get_employees():
@@ -91,20 +117,12 @@ def get_employees():
 @app.route('/api/employees/resignation', methods=['POST'])
 def toggle_resignation():
     data = request.json
-    user_id = data.get("user_id")
-    status = data.get("status", True)
-    
-    success = update_resignation_notice(user_id, status)
+    success = update_resignation_notice(data.get("user_id"), data.get("status", True))
     return jsonify({"success": success})
 
 if __name__ == '__main__':
-    # Add streaming job to scheduler
     scheduler.add_job(id='streaming_job', func=stream_tick, trigger='interval', seconds=current_interval)
     scheduler.init_app(app)
     scheduler.start()
-    
-    # Try connecting to INDRA on startup if configured
     dispatcher.connect()
-    
-    print("Mock Organization Portal Backend running on port 4000.")
     app.run(port=4000, debug=False, use_reloader=False)

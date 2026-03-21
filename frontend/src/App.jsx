@@ -1,12 +1,17 @@
-/**
- * INDRA â€” App Root
- * Router setup + Firebase auth gate
- */
-
+import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Navbar from './components/layout/Navbar';
-import ProtectedRoute from './components/layout/ProtectedRoute';
+
+// Public Pages
+import Landing from './pages/Landing';
 import Login from './pages/Login';
+import Register from './pages/Register';
+
+// Protected Org Flow
+import Onboarding from './pages/Onboarding';
+import ProtectedRoute from './components/layout/ProtectedRoute';
+import Navbar from './components/layout/Navbar';
+
+// Dashboard Pages
 import Overview from './pages/Overview';
 import AlertFeed from './pages/AlertFeed';
 import AlertDetail from './pages/AlertDetail';
@@ -14,34 +19,42 @@ import UserProfile from './pages/UserProfile';
 import EntityGraph from './pages/EntityGraph';
 import AdminConfig from './pages/AdminConfig';
 
-export default function App() {
-  return (
-    <Routes>
-      {/* Public Route */}
-      <Route path="/login" element={<Login />} />
+// A wrapper component for dashboard views that includes Navbar
+const DashboardLayout = ({ children }) => (
+  <div className="flex h-screen bg-[#0f172a] overflow-hidden text-slate-300 font-sans">
+    <Navbar />
+    <main className="flex-1 overflow-x-hidden overflow-y-auto bg-[#0a0f1c] relative z-0">
+      {children}
+    </main>
+  </div>
+);
 
-      {/* Protected Routes â€” wrapped with Navbar layout */}
-      <Route
-        path="/*"
-        element={
-          <ProtectedRoute>
-            <div className="flex min-h-screen">
-              <Navbar />
-              <main className="flex-1 ml-64 p-6">
-                <Routes>
-                  <Route path="/" element={<Navigate to="/overview" replace />} />
-                  <Route path="/overview" element={<Overview />} />
-                  <Route path="/alerts" element={<AlertFeed />} />
-                  <Route path="/alerts/:alertId" element={<AlertDetail />} />
-                  <Route path="/user/:userId" element={<UserProfile />} />
-                  <Route path="/entity-graph" element={<EntityGraph />} />
-                  <Route path="/admin" element={<AdminConfig />} />
-                </Routes>
-              </main>
-            </div>
-          </ProtectedRoute>
-        }
-      />
-    </Routes>
+const App = () => {
+  return (
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        {/* Protected Routes directly to Onboarding (no navbar) */}
+        <Route element={<ProtectedRoute />}>
+           <Route path="/onboarding" element={<Onboarding />} />
+        </Route>
+
+        {/* Protected Dashboard Routes (with navbar) */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<DashboardLayout><Overview /></DashboardLayout>} />
+          <Route path="/alerts" element={<DashboardLayout><AlertFeed /></DashboardLayout>} />
+          <Route path="/alerts/:id" element={<DashboardLayout><AlertDetail /></DashboardLayout>} />
+          <Route path="/users/:id" element={<DashboardLayout><UserProfile /></DashboardLayout>} />
+          <Route path="/graph" element={<DashboardLayout><EntityGraph /></DashboardLayout>} />
+          <Route path="/admin" element={<DashboardLayout><AdminConfig /></DashboardLayout>} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
   );
-}
+};
+
+export default App;

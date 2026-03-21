@@ -1,52 +1,70 @@
 /**
- * INDRA â€” Entity Relationship Graph
+ * INDRA — Entity Relationship Graph
  * Interactive force-directed network graph for lateral movement investigation.
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
 import { Network, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
+import ForceGraph2D from 'react-force-graph-2d';
 
 export default function EntityGraph() {
   const containerRef = useRef(null);
+  const graphRef = useRef(null);
   const [graphData, setGraphData] = useState({ nodes: [], links: [] });
   const [selectedNode, setSelectedNode] = useState(null);
+  const [containerWidth, setContainerWidth] = useState(800);
 
   useEffect(() => {
-    // TODO: Fetch entity graph data from API
-    // Generate mock data for demo
+    // Generate mock graph data aligned with INDRA PRD
     const nodes = [
-      { id: 'USR-0006', type: 'user', label: 'Employee_6', risk: 0.87 },
-      { id: 'USR-0010', type: 'user', label: 'Employee_10', risk: 0.45 },
-      { id: 'USR-0015', type: 'user', label: 'Employee_15', risk: 0.62 },
-      { id: 'SRV-001', type: 'system', label: 'File Server A' },
-      { id: 'SRV-002', type: 'system', label: 'Database Server' },
-      { id: 'SRV-003', type: 'system', label: 'HR System' },
-      { id: 'FILE-001', type: 'file', label: 'classified_project.pdf' },
-      { id: 'FILE-002', type: 'file', label: 'payroll_data.xlsx' },
+      { id: 'EMP001', type: 'user', label: 'Dr. Rajesh Kumar (EMP001)', risk: 0.94 },
+      { id: 'EMP005', type: 'user', label: 'Suresh Nair (EMP005)', risk: 0.62 },
+      { id: 'RES-001', type: 'system', label: 'Research Database A' },
+      { id: 'RES-002', type: 'system', label: 'Customer DB Replica' },
+      { id: 'FILE-001', type: 'file', label: 'AI_Core_Architecture.pdf' },
+      { id: 'FILE-002', type: 'file', label: 'Export_dump_321.csv' },
+      { id: 'IP-001', type: 'ip', label: '192.168.1.100 (Internal)' },
+      { id: 'IP-002', type: 'ip', label: '45.22.10.5 (External VPS)' },
     ];
 
     const links = [
-      { source: 'USR-0006', target: 'SRV-001', value: 15 },
-      { source: 'USR-0006', target: 'FILE-001', value: 8 },
-      { source: 'USR-0006', target: 'SRV-003', value: 3 },
-      { source: 'USR-0010', target: 'SRV-002', value: 10 },
-      { source: 'USR-0010', target: 'SRV-001', value: 5 },
-      { source: 'USR-0015', target: 'SRV-003', value: 12 },
-      { source: 'USR-0015', target: 'FILE-002', value: 6 },
+      { source: 'EMP001', target: 'RES-001', value: 15 },
+      { source: 'EMP001', target: 'FILE-001', value: 8 },
+      { source: 'EMP001', target: 'RES-002', value: 3 },
+      { source: 'RES-002', target: 'FILE-002', value: 5 },
+      { source: 'EMP001', target: 'IP-001', value: 20 },
+      { source: 'EMP001', target: 'IP-002', value: 2 }, // Exfiltration node
+      { source: 'EMP005', target: 'RES-002', value: 10 },
+      { source: 'EMP005', target: 'IP-001', value: 25 },
     ];
 
     setGraphData({ nodes, links });
+
+    const handleResize = () => {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.offsetWidth);
+      }
+    };
+
+    // Initial width
+    setTimeout(handleResize, 100);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const getNodeColor = (node) => {
     switch (node.type) {
-      case 'user': return '#6366f1';   // Indigo for users
+      case 'user': return node.risk > 0.7 ? '#ef4444' : '#6366f1';   // Indigo (or Red if high risk)
       case 'system': return '#a855f7'; // Purple for systems
       case 'file': return '#14b8a6';   // Teal for files
+      case 'ip': return '#f59e0b';     // Amber for network IPs
       default: return '#64748b';
     }
   };
+
+  const handleZoomIn = () => graphRef.current?.zoom(graphRef.current.zoom() * 1.5, 400);
+  const handleZoomOut = () => graphRef.current?.zoom(graphRef.current.zoom() / 1.5, 400);
+  const handleFit = () => graphRef.current?.zoomToFit(400);
 
   return (
     <div className="space-y-6">
@@ -58,17 +76,17 @@ export default function EntityGraph() {
             Entity Relationship Graph
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            User â†” System â†” File relationship network
+            User ↔ System ↔ Network relationship network
           </p>
         </div>
         <div className="flex gap-2">
-          <button className="p-2 bg-[#1e293b] border border-[#334155] rounded-lg text-slate-400 hover:text-white transition">
+          <button onClick={handleZoomIn} className="p-2 bg-[#1e293b] border border-[#334155] rounded-lg text-slate-400 hover:text-white transition">
             <ZoomIn className="w-4 h-4" />
           </button>
-          <button className="p-2 bg-[#1e293b] border border-[#334155] rounded-lg text-slate-400 hover:text-white transition">
+          <button onClick={handleZoomOut} className="p-2 bg-[#1e293b] border border-[#334155] rounded-lg text-slate-400 hover:text-white transition">
             <ZoomOut className="w-4 h-4" />
           </button>
-          <button className="p-2 bg-[#1e293b] border border-[#334155] rounded-lg text-slate-400 hover:text-white transition">
+          <button onClick={handleFit} className="p-2 bg-[#1e293b] border border-[#334155] rounded-lg text-slate-400 hover:text-white transition">
             <Maximize2 className="w-4 h-4" />
           </button>
         </div>
@@ -78,19 +96,24 @@ export default function EntityGraph() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div
           ref={containerRef}
-          className="lg:col-span-3 bg-[#1e293b] border border-[#334155] rounded-xl overflow-hidden"
+          className="lg:col-span-3 bg-[#1e293b] border border-[#334155] rounded-xl overflow-hidden relative"
           style={{ height: '600px' }}
         >
-          {/* TODO: Render react-force-graph-2d here */}
-          <div className="flex items-center justify-center h-full text-slate-500">
-            <div className="text-center">
-              <Network className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Force-directed graph renders here</p>
-              <p className="text-xs mt-1">
-                {graphData.nodes.length} nodes Â· {graphData.links.length} connections
-              </p>
-            </div>
-          </div>
+          {graphData.nodes.length > 0 && typeof window !== 'undefined' && (
+            <ForceGraph2D
+              ref={graphRef}
+              graphData={graphData}
+              nodeLabel="label"
+              nodeColor={getNodeColor}
+              nodeRelSize={6}
+              linkColor={() => '#475569'}
+              linkWidth={1.5}
+              onNodeClick={(node) => setSelectedNode(node)}
+              width={containerWidth}
+              height={600}
+              backgroundColor="#1e293b"
+            />
+          )}
         </div>
 
         {/* Node Detail Panel */}
@@ -99,19 +122,22 @@ export default function EntityGraph() {
           {selectedNode ? (
             <div className="space-y-3">
               <p className="text-white font-medium">{selectedNode.label}</p>
-              <p className="text-slate-400 text-sm">Type: {selectedNode.type}</p>
+              <p className="text-slate-400 text-sm">Type: <span className="uppercase text-slate-300">{selectedNode.type}</span></p>
+              <p className="text-slate-500 text-xs mt-2">ID: {selectedNode.id}</p>
             </div>
           ) : (
             <p className="text-slate-500 text-sm">Click a node to view details</p>
           )}
 
           {/* Legend */}
-          <div className="mt-6 space-y-2">
-            <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Legend</h4>
+          <div className="mt-6 space-y-2 flex flex-col pt-4 border-t border-[#334155]">
+            <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Legend</h4>
             {[
               { type: 'Users', color: '#6366f1' },
+              { type: 'High Risk Users', color: '#ef4444' },
               { type: 'Systems', color: '#a855f7' },
               { type: 'Files', color: '#14b8a6' },
+              { type: 'IPs/Network', color: '#f59e0b' },
             ].map(({ type, color }) => (
               <div key={type} className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />

@@ -32,7 +32,7 @@ export default function Navbar() {
   );
 
   return (
-    <nav className="fixed left-0 top-0 h-full w-64 bg-[#0f172a] border-r border-[#1e293b] flex flex-col z-40">
+    <nav className="flex flex-col h-full w-64 shrink-0 bg-[#0f172a] border-r border-[#1e293b] z-40">
       {/* Logo */}
       <div className="p-6 border-b border-[#1e293b]">
         <div className="flex items-center gap-3">

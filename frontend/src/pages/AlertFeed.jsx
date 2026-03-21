@@ -26,6 +26,8 @@ export default function AlertFeed() {
     return true;
   });
 
+  const fetchAlerts = useStore((s) => s.fetchAlerts);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -38,10 +40,11 @@ export default function AlertFeed() {
         </div>
         <button
           id="refresh-alerts"
+          onClick={() => fetchAlerts()}
           className="flex items-center gap-2 px-4 py-2 bg-[#1e293b] border border-[#334155] rounded-lg text-slate-300 hover:text-white hover:border-indigo-500 transition"
         >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
+          <RefreshCw className={`w-4 h-4 ${alertsLoading ? 'animate-spin' : ''}`} />
+          {alertsLoading ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>
 

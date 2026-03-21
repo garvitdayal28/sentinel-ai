@@ -1,22 +1,35 @@
-/**
- * INDRA â€” ProtectedRoute
- * Wraps pages requiring authentication. Checks Firebase Auth + role.
- */
+import React, { useEffect, useState } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { auth, onAuthStateChanged } from '../../services/firebase';
 
-import { Navigate } from 'react-router-dom';
-import useStore from '../../store/useStore';
+const ProtectedRoute = () => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const location = useLocation();
 
-export default function ProtectedRoute({ children, requiredRole = null }) {
-  const isAuthenticated = useStore((s) => s.isAuthenticated);
-  const authRole = useStore((s) => s.authRole);
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0f172a] flex items-center justify-center text-slate-400">
+        Verifying secure session...
+      </div>
+    );
   }
 
-  if (requiredRole && authRole !== requiredRole) {
-    return <Navigate to="/overview" replace />;
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  return children;
-}
+  // Dashboard requires wrapping with a layout that includes the Navbar usually?
+  // Let's just output the children since App.jsx will define layout routing.
+  return <Outlet />;
+};
+
+export default ProtectedRoute;

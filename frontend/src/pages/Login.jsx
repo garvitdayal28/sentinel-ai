@@ -1,124 +1,99 @@
-/**
- * INDRA â€” Login Page
- * Firebase Auth login screen with email/password.
- */
+// Firebase login to access the INDRA dashboard
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '../services/firebase';
+import { Shield, AlertCircle } from 'lucide-react';
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Shield, Lock, Mail, AlertTriangle } from 'lucide-react';
-import { motion } from 'framer-motion';
-import useStore from '../store/useStore';
+const Login = () => {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
-export default function Login() {
-  const navigate = useNavigate();
-  const setUser = useStore((s) => s.setUser);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        setError('');
+        setLoading(true);
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            navigate('/dashboard'); // Route to the main dashboard
+        } catch (err) {
+            setError(err.message || 'Failed to sign in. Check your credentials.');
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+    return (
+        <div className="min-h-screen bg-[#0f172a] flex flex-col justify-center px-6 py-12 lg:px-8 font-sans">
+            <div className="sm:mx-auto sm:w-full sm:max-w-md">
+                <Shield className="mx-auto h-12 w-12 text-indigo-500" />
+                <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-white">
+                    Sign in to INDRA Console
+                </h2>
+                <p className="mt-2 text-center text-sm text-slate-400">
+                    SOC Analysts and Administrators
+                </p>
+            </div>
 
-    try {
-      // TODO: Replace with Firebase Auth signInWithEmailAndPassword
-      // For demo: simulate login
-      if (email && password) {
-        const mockUser = {
-          uid: 'demo-analyst-001',
-          email,
-          displayName: email.split('@')[0],
-        };
-        setUser(mockUser, 'analyst');
-        navigate('/overview');
-      } else {
-        setError('Please enter email and password');
-      }
-    } catch (err) {
-      setError(err.message || 'Login failed');
-    } finally {
-      setLoading(false);
-    }
-  };
+            <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+                <div className="bg-[#1e293b] px-4 py-8 shadow sm:rounded-xl sm:px-10 border border-slate-700">
+                    <form className="space-y-6" onSubmit={handleLogin}>
+                        {error && (
+                            <div className="bg-red-500/10 border border-red-500/50 rounded-lg p-3 text-red-500 text-sm flex gap-2 items-start">
+                                <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                                <span>{error}</span>
+                            </div>
+                        )}
+                        <div>
+                            <label className="block text-sm font-medium text-slate-300">Email address</label>
+                            <div className="mt-1">
+                                <input
+                                    type="email"
+                                    required
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="block w-full rounded-md border border-slate-600 bg-slate-800 py-2 px-3 text-white shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                                />
+                            </div>
+                        </div>
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0f172a] p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
-        {/* Logo & Title */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600/20 mb-4">
-            <Shield className="w-8 h-8 text-indigo-400" />
-          </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">INDRA</h1>
-          <p className="text-slate-400 mt-2 text-sm">
-            Intelligent Network for Detection, Risk-assessment, and Analytics
-          </p>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-300">Password</label>
+                            <div className="mt-1">
+                                <input
+                                    type="password"
+                                    required
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="block w-full rounded-md border border-slate-600 bg-slate-800 py-2 px-3 text-white shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="flex w-full justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none disabled:opacity-50 transition"
+                            >
+                                {loading ? 'Authenticating...' : 'Sign in'}
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div className="mt-6 text-center text-sm text-slate-400">
+                        Don't have an organization account?{' '}
+                        <Link to="/register" className="font-semibold text-indigo-400 hover:text-indigo-300">
+                            Register here
+                        </Link>
+                    </div>
+                </div>
+            </div>
         </div>
+    );
+};
 
-        {/* Login Form */}
-        <div className="bg-[#1e293b] rounded-2xl p-8 border border-[#334155] shadow-xl">
-          <h2 className="text-xl font-semibold text-white mb-6">Sign In</h2>
-
-          {error && (
-            <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <input
-                  id="login-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#0f172a] border border-[#334155] rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-                  placeholder="analyst@indra.ai"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <input
-                  id="login-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#0f172a] border border-[#334155] rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
-                />
-              </div>
-            </div>
-
-            <button
-              id="login-submit"
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-800 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors duration-200"
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-            </button>
-          </form>
-        </div>
-
-        <p className="text-center text-slate-500 text-xs mt-6">
-          Authorized personnel only. All access is monitored and logged.
-        </p>
-      </motion.div>
-    </div>
-  );
-}
+export default Login;

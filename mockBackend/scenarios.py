@@ -121,3 +121,25 @@ class EventGenerator:
             "geolocation": "Saint Petersburg, Russia", # Impossible travel if last seen in Mumbai
             "resignation_notice": user["resignation_notice"]
         }
+
+    @staticmethod
+    def scenario_slow_escalator(user):
+        """Phase 1: Slow Escalator: Gradual clearance violation to sensitive systems."""
+        return {
+            "event_id": str(uuid.uuid4()),
+            "user_id": user["user_id"],
+            "user_name": user["user_name"],
+            "department": user["department"],
+            "clearance_level": user["clearance_level"],
+            "timestamp": datetime.now().isoformat(),
+            "event_type": "file_access",
+            "resource_id": "RESTRICTED-ARCHIVE-01",
+            "resource_clearance": user["clearance_level"] + 1, # Escalated clearance requirement
+            "data_volume": user.get("base_data_volume", 1000) * 2,
+            "ip_address": "10.0.0.45",
+            "device_id": f"WS-{user['user_id']}-1",
+            "hour_of_day": 18,
+            "geolocation": "Mumbai, India",
+            "resignation_notice": user.get("resignation_notice", False)
+        }
+

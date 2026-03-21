@@ -74,18 +74,22 @@ def validate_timestamps(df: pd.DataFrame) -> pd.DataFrame:
     df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce")
     null_ts = df["timestamp"].isna().sum()
     if null_ts > 0:
-        logger.warning(f"Step 3 â€” Dropping {null_ts} rows with unparseable timestamps")
+        logger.warning(f"Step 3 — Dropping {null_ts} rows with unparseable timestamps")
         df = df.dropna(subset=["timestamp"])
 
-    # Drop events > 90 days old
-    cutoff = pd.Timestamp.utcnow() - pd.Timedelta(days=90)
+    # Strip timezone info to avoid tz-aware vs tz-naive comparison errors
+    if df["timestamp"].dt.tz is not None:
+        df["timestamp"] = df["timestamp"].dt.tz_localize(None)
+
+    # Drop events > 90 days old (use tz-naive now() to match data)
+    cutoff = pd.Timestamp.now() - pd.Timedelta(days=90)
     df = df[df["timestamp"] >= cutoff]
 
-    logger.info("Step 3 â€” Timestamps validated and normalized to UTC")
+    logger.info("Step 3 — Timestamps validated and normalized to UTC")
     return df
 
 
-# â”€â”€â”€ Step 4: Categorical Encoding â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ——— Step 4: Categorical Encoding ————————————————————————————————————————
 
 def encode_categoricals(df: pd.DataFrame) -> pd.DataFrame:
     """Apply fixed label encoding to categorical fields."""

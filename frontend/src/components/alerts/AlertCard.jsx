@@ -1,15 +1,31 @@
 /**
- * INDRA â€” AlertCard
+ * INDRA — AlertCard
  * Single alert row for feed + overview.
  */
 
 import { Link } from 'react-router-dom';
-import { Clock, ChevronRight } from 'lucide-react';
+import { Clock, ChevronRight, User } from 'lucide-react';
 import SeverityBadge from './SeverityBadge';
 import { formatTimestamp } from '../../utils/formatters';
 
+const EVIDENCE_LABELS = {
+  bulk_download: 'Bulk Download',
+  impossible_travel: 'Impossible Travel',
+  clearance_mismatch: 'Clearance Violation',
+  off_hours_access: 'Off-Hours Access',
+  new_device: 'New Device',
+  resignation: 'Resignation Flag',
+};
+
 export default function AlertCard({ alert, compact = false }) {
-  const topFeature = alert.evidence?.[0];
+  // Evidence can be strings or objects with {feature, shap_value}
+  const topEvidence = alert.evidence?.[0];
+  const evidenceLabel =
+    typeof topEvidence === 'string'
+      ? EVIDENCE_LABELS[topEvidence] || topEvidence.replace(/_/g, ' ')
+      : topEvidence?.feature
+      ? EVIDENCE_LABELS[topEvidence.feature] || topEvidence.feature
+      : null;
 
   return (
     <Link
@@ -21,16 +37,23 @@ export default function AlertCard({ alert, compact = false }) {
           <SeverityBadge severity={alert.severity} />
           <div className="min-w-0">
             <p className="text-white text-sm font-medium truncate">
-              {alert.user_id}
+              {alert.user_name || alert.user_id}
               {!compact && alert.threat_persona && (
-                <span className="text-slate-500 font-normal ml-2">Â· {alert.threat_persona}</span>
+                <span className="text-slate-500 font-normal ml-2">
+                  · {alert.threat_persona}
+                </span>
               )}
             </p>
-            {topFeature && (
-              <p className="text-slate-500 text-xs mt-0.5 truncate">
-                Top signal: {topFeature.feature} (+{topFeature.shap_value?.toFixed(2)})
-              </p>
-            )}
+            <div className="flex items-center gap-2 mt-0.5">
+              {alert.department && (
+                <span className="text-slate-500 text-xs">{alert.department}</span>
+              )}
+              {evidenceLabel && (
+                <span className="text-xs text-indigo-400/70">
+                  {compact ? '' : '· '}{evidenceLabel}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -38,7 +61,7 @@ export default function AlertCard({ alert, compact = false }) {
           {!compact && (
             <div className="text-right">
               <p className="text-white text-sm font-semibold">
-                {(alert.risk_score * 100).toFixed(0)}
+                {((alert.risk_score || 0) * 100).toFixed(0)}
               </p>
               <p className="text-slate-500 text-xs">risk</p>
             </div>
