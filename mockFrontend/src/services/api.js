@@ -13,3 +13,4 @@ export const toggleResignation = (userId, status) => api.post('/employees/resign
 export const triggerScenario = (type, userId, mode = "once") => api.post('/scenarios/trigger', { type, user_id: userId, mode });
 export const stopContinuousScenario = (userId) => api.post('/scenarios/stop_continuous', { user_id: userId });
 export const updateSettings = (indraUrl, apiKey) => api.post('/settings', { indra_url: indraUrl, api_key: apiKey });
+export const sendManualEvent = (eventData) => api.post('/events/manual', eventData);

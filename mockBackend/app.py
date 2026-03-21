@@ -5,6 +5,8 @@ from scenarios import EventGenerator
 from dispatcher import dispatcher
 from employees import EMPLOYEES, update_resignation_notice
 import random
+import uuid
+from datetime import datetime
 
 app = Flask(__name__)
 CORS(app)
@@ -109,6 +111,41 @@ def stop_continuous():
 @app.route('/api/events/log', methods=['GET'])
 def get_event_log():
     return jsonify(recent_events)
+
+@app.route('/api/events/manual', methods=['POST'])
+def send_manual_event():
+    global recent_events
+    data = request.json
+    user_id = data.get("user_id")
+    user = next((u for u in EMPLOYEES if u["user_id"] == user_id), None)
+    
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+        
+    event = {
+        "event_id": str(uuid.uuid4()),
+        "user_id": user["user_id"],
+        "user_name": user["user_name"],
+        "department": user["department"],
+        "clearance_level": user["clearance_level"],
+        "timestamp": datetime.now().isoformat(),
+        "event_type": data.get("event_type", "file_access"),
+        "resource_id": data.get("resource_id", "SENSITIVE_DOC_01"),
+        "resource_clearance": data.get("resource_clearance", user["clearance_level"]),
+        "data_volume": data.get("data_volume", 500),
+        "ip_address": data.get("ip_address", "10.0.0.1"),
+        "device_id": data.get("device_id", f"WS-{user['user_id']}-01"),
+        "hour_of_day": data.get("hour_of_day", datetime.now().hour),
+        "geolocation": data.get("geolocation", "Mumbai, India"),
+        "resignation_notice": user.get("resignation_notice", False)
+    }
+    
+    dispatcher.send_event(event)
+    recent_events.insert(0, event)
+    if len(recent_events) > 20:
+        recent_events.pop()
+        
+    return jsonify({"success": True, "event": event})
 
 @app.route('/api/employees', methods=['GET'])
 def get_employees():

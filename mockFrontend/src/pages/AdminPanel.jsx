@@ -126,52 +126,36 @@ const AdminPanel = () => {
               <table className="w-full text-left">
                 <thead className="text-gray-400 text-sm uppercase">
                   <tr className="border-b border-gray-700">
-                    <th className="pb-3 px-2">Employee</th>
-                    <th className="pb-3 px-2 text-center">Resignation</th>
-                    <th className="pb-3 px-2">Fire Once</th>
-                    <th className="pb-3 px-2">Continuous Flow</th>
+                    <th className="pb-3 px-2">Employee Identity</th>
+                    <th className="pb-3 px-2">Department</th>
+                    <th className="pb-3 px-2 text-center">Resignation Flag</th>
+                    <th className="pb-3 px-2 text-right">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-700/50">
                   {employees.map(emp => {
-                    const isContinuous = status?.continuous_scenarios && status.continuous_scenarios[emp.user_id];
-                    const activeScenarioText = isContinuous ? status.continuous_scenarios[emp.user_id] : null;
-
                     return (
                     <tr key={emp.user_id} className="hover:bg-gray-700/30">
                       <td className="py-4 px-2">
-                        <div className="font-medium text-white">{emp.user_name} ({emp.user_id})</div>
-                        <div className="text-xs text-gray-500">{emp.department} — Lvl {emp.clearance_level}</div>
+                        <div className="font-medium text-white">{emp.user_name}</div>
+                        <div className="text-xs text-gray-500">{emp.user_id}</div>
+                      </td>
+                      <td className="py-4 px-2">
+                        <div className="text-sm">{emp.department}</div>
+                        <div className="text-[10px] text-gray-500 uppercase tracking-wider font-bold">Clearance Lvl {emp.clearance_level}</div>
                       </td>
                       <td className="py-4 px-2 text-center">
                         <button 
                             onClick={() => handleToggleResignation(emp.user_id, !emp.resignation_notice)}
-                            className={`p-1.5 rounded-md transition-colors ${emp.resignation_notice ? 'bg-orange-500/20 text-orange-400 hover:bg-orange-500/30' : 'bg-gray-700 text-gray-400 hover:bg-gray-600'}`}
-                            title="Toggle Resignation flag (Risk Amplifier)"
+                            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all border ${emp.resignation_notice ? 'bg-orange-500/20 text-orange-400 border-orange-500/50' : 'bg-gray-800 text-gray-500 border-gray-700 hover:border-gray-500'}`}
                         >
-                            {emp.resignation_notice ? <UserMinus size={16} /> : <UserPlus size={16} />}
+                            {emp.resignation_notice ? 'ACTIVE' : 'OFF'}
                         </button>
                       </td>
-                      <td className="py-4 px-2">
-                        <div className="flex flex-wrap gap-1">
-                          <button onClick={() => handleTriggerScenario('malicious', emp.user_id, 'once')} className="px-2 py-1 text-xs bg-red-900/30 text-red-400 border border-red-800 rounded">Malicious</button>
-                          <button onClick={() => handleTriggerScenario('negligent', emp.user_id, 'once')} className="px-2 py-1 text-xs bg-yellow-900/30 text-yellow-500 border border-yellow-800 rounded">Negligent</button>
-                          <button onClick={() => handleTriggerScenario('compromised', emp.user_id, 'once')} className="px-2 py-1 text-xs bg-purple-900/30 text-purple-400 border border-purple-800 rounded">Compromised</button>
-                          <button onClick={() => handleTriggerScenario('slow_escalator', emp.user_id, 'once')} className="px-2 py-1 text-xs bg-blue-900/30 text-blue-400 border border-blue-800 rounded">Escalator</button>
-                        </div>
-                      </td>
-                      <td className="py-4 px-2 border-l border-gray-700/50 pl-4">
-                        {isContinuous ? (
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-red-400 animate-pulse font-bold tracking-wider uppercase">{activeScenarioText}</span>
-                            <button onClick={() => handleStopContinuous(emp.user_id)} className="p-1 bg-gray-700 text-white rounded hover:bg-gray-600"><Square size={12} /></button>
-                          </div>
-                        ) : (
-                          <div className="flex flex-wrap gap-1">
-                            <button onClick={() => handleTriggerScenario('malicious', emp.user_id, 'continuous')} className="px-2 py-1 text-xs hover:bg-red-900/50 border border-gray-600 hover:border-red-800 rounded">Malicious</button>
-                            <button onClick={() => handleTriggerScenario('slow_escalator', emp.user_id, 'continuous')} className="px-2 py-1 text-xs hover:bg-blue-900/50 border border-gray-600 hover:border-blue-800 rounded">Escalator</button>
-                          </div>
-                        )}
+                      <td className="py-4 px-2 text-right">
+                         <div className="text-[10px] text-gray-600 font-mono">
+                            BASE: {(emp.base_data_volume / 1024 / 1024).toFixed(0)}MB
+                         </div>
                       </td>
                     </tr>
                   )})}
